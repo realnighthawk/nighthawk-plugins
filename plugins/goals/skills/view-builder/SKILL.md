@@ -1,6 +1,6 @@
 ---
 name: view-builder
-description: Builds, revises, opens or removes Life Engine artifacts, the screens the person looks at: documents, decks, reports, plans, and live trackers or lists backed by an app. Use for reusable documents, decks, dashboards, a tracker or a checklist, and for requests to open, link, delete or discuss a saved artifact. Not for one-off answers, quick lookups or brainstorming (reply in chat), and not for rendering arbitrary files, images or code.
+description: Builds, revises, opens or removes Life Engine artifacts, the screens the person looks at: documents, decks, live dashboards, reports, plans, and live trackers or lists backed by an app. Use for reusable documents, decks, dashboards, a tracker or a checklist, and for requests to open, link, delete or discuss a saved artifact. Not for one-off answers, quick lookups or brainstorming (reply in chat), and not for rendering arbitrary files, images or code.
 ---
 
 # Building artifacts
@@ -13,7 +13,8 @@ and no code, and an artifact never calculates anything: an app does that, and th
 |---|---|---|
 | `document` | A plan, report, booking, analysis or reference, as pages of Markdown, short text and links | none: you author it now |
 | `deck` | The same shape shown one page at a time | none |
-| `board` | A screen of typed components for any task you author now: tiles, moves, watch items, a timeline, callouts, facts, a table, bars, a chart, progress, folded notes, sources | none: you author it now |
+| `board` | A screen of typed snapshot components for any task you author now: tiles, moves, watch items, a timeline, callouts, facts, a table, bars, a chart, progress, folded notes, sources | none: you author it now |
+| `dashboard` | A live visual screen backed by one app: geographic heatmaps, time series and comparison bars | an app endpoint returning datasets |
 | `collection` | A list or table of records the person can act on: chores, a shopping list, open items | an app's endpoint, with per-row actions |
 | `tracker` | One measurement over time, with an optional target and a form that logs a value | an app's endpoint |
 
@@ -86,6 +87,10 @@ limits; the shape is a header and an ordered list of `sections`, each one compon
 - Every text slot is short on purpose and the engine refuses a long one. Put method and reasoning in a folded `details` entry and
   sources in `links`; use a `document` for anything that needs paragraphs.
 - Ids are lowercase letters, digits and underscores, starting with a letter: `gk_swap`, never `gk-swap`.
+
+## Dashboards
+
+`dashboard` (live) is a source-backed visual screen for several changing visuals together. It supports `heatmap`, `series` and `bars` components. Each component names a dataset id and may set a title, unit, and (for series) `line` or `column` style. The source returns `{"datasets":[...]}`: heatmaps have weighted latitude/longitude points, series have dated numeric points, and bars have labelled non-negative values. The app performs all aggregation and windowing; never put current values in the artifact params.
 
 ## Collections and trackers need an app
 
