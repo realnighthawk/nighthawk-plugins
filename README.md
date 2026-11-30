@@ -33,12 +33,14 @@ is the source.
 | `fpl-gameweek-planner` | Plans a Fantasy Premier League gameweek: squad, transfers, XI, captain, chips, league overlay |
 | `manage-goals` | Creates and changes goals, tasks, events and reminders in the Life engine |
 | `travel-planner` | Plans a trip in TREK with maps research, itinerary checks, budget and packing |
-| `view-builder` | Builds, revises, opens or removes Life Engine artifacts: documents, decks, live dashboards, and trackers or lists backed by an app |
+| `view-builder` | Builds, revises, opens or removes Life Engine artifacts: documents, decks, live app-backed screens, and trackers or lists backed by an app |
 | `workspace` | Where projects live (`/workspace`), what persists, what the sandbox can reach, and how to report back |
+| `skill-authoring` | Authors, reviews and releases Agent Skills in a repository |
 
 The `travel` plugin registers [TREK MCP](https://trek.nighthawklabs.org/mcp) directly. After installing or updating
 `travel@mission-control-plugins`, authorize TREK from `/mcp` in Claude Code or oh-my-pi. Maps and Life still come
 from Mission Control. Managed sandboxes must allow HTTPS egress to `trek.nighthawklabs.org` for MCP and OAuth.
+
 
 ## Repository layout
 
