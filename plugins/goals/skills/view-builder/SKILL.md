@@ -92,6 +92,10 @@ limits; the shape is a header and an ordered list of `sections`, each one compon
 
 `app` (live) is a source-backed visual screen for several changing visuals together. It supports `heatmap`, `series` and `bars` components. Each component names a dataset id and may set a title, unit, and (for series) `line` or `column` style. The source returns `{"datasets":[...]}`: heatmaps have weighted latitude/longitude points, series have dated numeric points, and bars have labelled non-negative values. The app performs all aggregation and windowing; never put current values in the artifact params.
 
+- Bound every source query before publishing: use an explicit time window, timezone, resource scope and server-side `limit`/downsampling when the app supports them. Put filters in the `life-app://` source URL query, not in client code.
+- Return only the datasets named by `params.components`; aggregate history on the app, cap result sizes, and paginate collections. Never fetch an unbounded fleet, history range or raw sensor series for the client to discard.
+- Use conservative defaults and hard maxima in the app API. If a filter is required to keep the response bounded, reject an omitted filter instead of silently returning the full dataset.
+
 ## Collections and trackers need an app
 
 The data lives in an **app**: a small service the agent builds and deploys. An artifact names it as
