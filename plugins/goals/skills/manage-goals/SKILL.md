@@ -19,22 +19,14 @@ an artifact: use the `view-builder` skill when it is available; skip it when an 
 
 ### Work of your own, later or on a repeat
 
-When the person wants something done again or at a time and you must do it ("send me recommendations every week"), set
-a reminder for yourself: an item with `subject: "agent"`, a time, usually a repeat, and an alert. Their screens do not
-show it. When it comes due it reaches you as a message from yourself, in the conversation you created it from, and it is
-a request like any other: the skill it matches runs. You will have nothing else in front of you then, so the text is all
-of it:
-
-- Write the job itself, as they would ask for it: "Plan this gameweek for FPL team 2452109 and put the recommendations in
-  the goal 'Weekly FPL'". It has to match the skill that does the work, so name that work plainly and do not lead with
-  words that belong to another skill (goal, view, set up).
-- Make it stand alone: every id, name and choice from this conversation. Say where the result goes. One job per reminder.
-- Create it from the conversation they will see the results in. If they gave no time, pick one and say so. The engine
-  refuses repeat shapes it cannot do; read its answer. Read the item back to confirm its time zone and repeat, then tell
-  them what will happen in their terms ("I'll plan each gameweek on Tuesdays at 09:00 and post it to your goal").
-
-When one comes due, do what it says as you would for the person's request. If the same job is still running from last
-time, say so. When the work finishes, do what the reminder said with the result, and tell them what you did.
+When the person wants something done again or at a time and you must do it ("send me recommendations every week"), wake yourself with
+the `schedule` tool; do not keep it in the engine. The engine holds the person's goals, tasks and calendar, and it refuses an item of
+your own (`subject: "agent"`). `schedule` is the harness's: when the wake fires you read its objective as a message from yourself, in the
+conversation you set it from, and it is a request like any other. You will have nothing else in front of you then, so write the job itself
+as they would ask for it ("Plan this gameweek for FPL team 2452109 and put the recommendations in the goal 'Weekly FPL'"), name that work
+plainly so it matches the skill that does it, make it stand alone (every id, name and choice from this conversation) and say where the
+result goes. One job per wake. If they gave no time, pick one and say so, then tell them what will happen in their terms ("I'll plan each
+gameweek on Tuesdays at 09:00 and post it to your goal").
 
 ## The model, in the person's words
 

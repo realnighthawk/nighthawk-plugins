@@ -94,8 +94,8 @@ already in the past (skip them and say so). Then call `life:batch_apply` with a 
 `operations`: it creates the goal and the tasks, each linked to the goal, all or nothing. If the goal already exists, put its id in
 `brief.json` as `goal_id` and rerun, and the operations create only the tasks and their links.
 
-Work you must do later or on a repeat ("check flight prices every Tuesday") is an agent task: `subject: "agent"`, an `at`,
-an alert, and the job itself in the title and notes. It wakes this conversation.
+Work you must do later or on a repeat ("check flight prices every Tuesday") is a wake you set with the `schedule` tool, with the
+job itself as its objective. It wakes this conversation. Do not put it in Life: the engine holds the person's items, not yours.
 
 Do not mirror the itinerary, flights, hotels, reservations, budget or packing into Life. Those are TREK's records, and a
 second copy goes stale. A TREK to-do is shared with the trip's members; a Life task is the person's own reminder. Use TREK
