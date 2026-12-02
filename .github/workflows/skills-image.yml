@@ -1,8 +1,8 @@
 name: Harness skills image
 
-# Builds the native harness's skills image (harness/) and pushes it to ghcr.io/realnighthawk/skills. The agent-harness
-# tenant chart pins a published sha-… tag in skills.image. The image is what the tenant worker's skills init container
-# copies from; the portable editions for plugins live in plugins/*/skills and are not part of this image.
+# Builds the native harness's skills image (harness/) and pushes it to ghcr.io/realnighthawk/harness-skills. The
+# agent-harness tenant chart pins a published sha-… tag in skills.image. The image is what the tenant worker's skills
+# init container copies from; the portable editions for plugins live in plugins/*/skills and are not part of this image.
 on:
   push:
     branches: [main]
@@ -15,7 +15,7 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: realnighthawk/skills
+  IMAGE_NAME: realnighthawk/harness-skills
 
 jobs:
   test:

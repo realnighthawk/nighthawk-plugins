@@ -1,8 +1,8 @@
 # Harness skills
 
-The native agent harness's skills, built into the image `ghcr.io/realnighthawk/skills` and pinned by the agent-harness
-tenant chart's `skills.image`. The tenant worker's init container copies the enabled ones onto the tenant volume; the
-model loads a skill when a request matches it.
+The native agent harness's skills, built into the image `ghcr.io/realnighthawk/harness-skills` and pinned by the
+agent-harness tenant chart's `skills.image`. The tenant worker's init container copies the enabled ones onto the tenant
+volume; the model loads a skill when a request matches it.
 
 These are the **harness editions**: each `SKILL.md` carries the harness's frontmatter (`preload:`, `tools:`) and its
 procedure uses the harness's meta-tools (`discover_tools`, `load_skills`, `run_code`, `finish_task`). The **portable
