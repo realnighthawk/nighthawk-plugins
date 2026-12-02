@@ -77,7 +77,7 @@ packing, the house while away. Do not hand-compute their dates. Write `brief.jso
  "home_time_zone":"Europe/Lisbon","international":true,"currency":"EUR","passport_expiry":"2030-01-01",
  "goal_id":"<existing goal id, only when the goal already exists>",
  "rules":["passport","check_in","pack"],
- "custom":[{"title":"Book the Douro tour","days_before":7,"time":"10:00","alert_before_minutes":0}]}
+ "custom":[{"title":"Book the Douro tour","days_before":7,"time":"10:00"}]}
 ```
 
 `departure` and `return` are local wall-clock times in `home_time_zone`, with no zone suffix; `return` may be a date.
@@ -89,7 +89,7 @@ The rules are `passport`, `visa`, `vaccinations`, `insurance`, `check_in`, `pack
 python3 scripts/travelplan.py reminders brief.json preferences.json
 ```
 
-It returns the goal line, the dated tasks with alerts, and `operations`. Fix every `problem`; read `warnings` for tasks
+It returns the goal line, the dated tasks, and `operations`. Fix every `problem`; read `warnings` for tasks
 already in the past (skip them and say so). Then call `life:batch_apply` with a fresh `idempotency_key` and
 `operations`: it creates the goal and the tasks, each linked to the goal, all or nothing. If the goal already exists, put its id in
 `brief.json` as `goal_id` and rerun, and the operations create only the tasks and their links.
