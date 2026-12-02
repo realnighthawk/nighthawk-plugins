@@ -21,11 +21,25 @@ Do not record it in the Life engine, do not use `schedule` or `notify` to stand 
 - A **routine** is an event that repeats, with a recurrence rule (daily, weekly on chosen days, monthly) and a notification if they
   want to be told.
 
+## Which calendar
+
+What you create goes on a calendar the person chooses, ideally one apart from their own events, so what you made can be told from
+what they did and cleared without touching theirs. You never choose it for them.
+
+- Before you create anything, find out which calendar to use. Recall whether they have told you. If not, list their calendars (only
+  ones they can write to) and ask which one to use, presenting the list as choices, one per calendar by its name, with a line saying a
+  separate calendar for the assistant keeps their own events apart.
+- Remember the answer (retain it as a preference) and use it from then on without asking again, until they say to change it.
+- Pass the chosen calendar's id on every create, change and delete. Do not create on any other calendar, their primary one included,
+  unless that is the one they chose.
+- Reading is wider: to say what is on, look at their primary calendar and the chosen one. Do not change or delete an event on any
+  other calendar unless they ask you to, by name.
+
 ## Create
 
 1. Get the time right. Times are the person's local wall-clock time; read their zone with `life__settings_get` (`time_zone`) and
    send the zone with the time. If they give no hour ("tomorrow", "in the morning"), ask for it; never guess.
-2. Look before you write. List the events around that time and, for a repeat, search the title. If it already exists, change it
+2. Look before you write. List the events around that time on the chosen calendar and, for a repeat, search the title. If it already exists, change it
    instead of adding a copy: a retried call is not safe to repeat.
 3. Create it with a clear title, the notification they asked for (none if they did not), the recurrence if it repeats, and
    anything they said that belongs in the notes. For something that serves one of their goals, put the goal's title in the notes
