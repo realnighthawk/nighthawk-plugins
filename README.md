@@ -31,7 +31,8 @@ is the source.
 | Skill | What it does |
 |---|---|
 | `fpl-gameweek-planner` | Plans a Fantasy Premier League gameweek: squad, transfers, XI, captain, chips, league overlay |
-| `manage-goals` | Creates and changes goals, tasks, events and reminders in the Life engine |
+| `manage-goals` | Creates and changes goals and tasks in the Life engine |
+| `manage-calendar` | Puts the person's events, reminders and routines in whatever calendar is connected; nothing is created when none is |
 | `travel-planner` | Plans a trip in TREK with maps research, itinerary checks, budget and packing |
 | `view-builder` | Builds, revises, opens or removes Life Engine artifacts: documents, decks, live app-backed screens, and trackers or lists backed by an app |
 | `workspace` | Where projects live (`/workspace`), what persists, what the sandbox can reach, and how to report back |

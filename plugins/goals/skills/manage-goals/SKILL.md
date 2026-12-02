@@ -1,6 +1,6 @@
 ---
 name: manage-goals
-description: Sets up and manages the person's goals, habits, tasks, reminders and events: starting a goal such as "run a 10K by March", "lose 5 kg", "learn Spanish", "save for a deposit" or "organise the move" together with the tasks and events that serve it, or adding a single task, reminder or calendar event; editing, moving, snoozing, completing, archiving, restoring or undoing what exists; recording a measurement or progress. Use when the person says something they want to achieve, a project or habit to start, or asks to change, complete or measure something already set up.
+description: Sets up and manages the person's goals, habits and tasks: starting a goal such as "run a 10K by March", "lose 5 kg", "learn Spanish", "save for a deposit" or "organise the move" together with the tasks that serve it, or adding a single task; editing, completing, archiving, restoring or undoing what exists; recording a measurement or progress. Use when the person says something they want to achieve, a project or habit to start, or asks to change, complete or measure something already set up.
 ---
 
 # Managing goals
@@ -12,15 +12,15 @@ goal tracking is not connected and create nothing. The browser is not a substitu
 
 ## When the engine is the right place
 
-The Life engine is the person's own system of record: goals, tasks, events, recurring items, watches, reminders and the
-artifacts that show them. When a request involves something to track, repeat, schedule or watch, use the engine. A passing
-remark needs nothing recorded. A result the person will want to look at again (a plan, a report, a tracker) can be shown as
+The Life engine is the person's own system of record: goals, tasks and the artifacts that show them. When a request involves
+something to track, use the engine. Events, reminders and routines are the person's calendar, not the engine: use the
+`manage-calendar` skill for them. A passing remark needs nothing recorded. A result the person will want to look at again (a plan, a report, a tracker) can be shown as
 an artifact: use the `view-builder` skill when it is available; skip it when an artifact would add nothing.
 
 ### Work of your own, later or on a repeat
 
 When the person wants something done again or at a time and you must do it ("send me recommendations every week"), wake yourself with
-the `schedule` tool; do not keep it in the engine. The engine holds only the person's goals, tasks and calendar. `schedule` is the harness's: when the wake fires you read its objective as a message from yourself, in the
+the `schedule` tool; do not keep it in the engine. The engine holds only the person's goals and tasks. `schedule` is the harness's: when the wake fires you read its objective as a message from yourself, in the
 conversation you set it from, and it is a request like any other. You will have nothing else in front of you then, so write the job itself
 as they would ask for it ("Plan this gameweek for FPL team 2452109 and put the recommendations in the goal 'Weekly FPL'"), name that work
 plainly so it matches the skill that does it, make it stand alone (every id, name and choice from this conversation) and say where the
@@ -32,18 +32,18 @@ gameweek on Tuesdays at 09:00 and post it to your goal").
 - A **goal** is an outcome, which the engine stores as an *intention* and whose tools are named `intentions_*` ("run a 10K
   by March", "the kitchen renovation, June 3-10"). Give it an end date if it finishes; leave it open if it does not.
 - A **task** waits for someone to do it. A time on it is a deadline or a cue ("call Sam at 5"), not an appointment.
-- An **event** happens at a time whether or not anyone acts, and the person shows up (a flight, a dinner, a meeting).
-- A **reminder** is not a thing of its own: it is a task or event with an alert (`alert_before_minutes`; 0 means at the time).
-- A **routine or habit** is a task that repeats (`recurrence`). Give it an alert if they want to be told.
-- A task or event serves a goal through a `serves` link (`life__links_set`). Never copy one into the goal.
+- An **event**, a **reminder** or a **routine** is the person's calendar, handled by `manage-calendar`: it is not a task and the
+  engine does not hold it. A goal's dated events (a flight, a dinner) and its repeating habits go there, after the goal is set
+  up, with the goal's title in their notes; they cannot be linked to the goal.
+- A task serves a goal through a `serves` link (`life__links_set`). Never copy one into the goal.
 
 ## 1. Which mode?
 
 - **A goal** is an outcome with parts or a time frame: "run a 10K by March", "organise the move", "host a dinner". Create
-  the goal and the tasks and events that serve it.
-- **A single task or event** is not a goal: "remind me to call Sam at 5" is a task with an alert; a lone meeting is an
-  event. Create or change it directly, without a goal.
-- **A change** is anything already set up: edit, move, snooze, complete, archive, restore, delete or undo it.
+  the goal and the tasks that serve it. Its events, reminders and repeats go in the calendar (`manage-calendar`).
+- **A single task** is not a goal: "buy milk" is a task. Create or change it directly, without a goal. "Remind me to call Sam
+  at 5", a meeting or a repeat is the calendar (`manage-calendar`), not a task.
+- **A change** is anything already set up: edit, complete, archive, restore, delete or undo it.
 - A trip or travel plan is `travel-planner`. A spending limit is a budget, not this. A passing wish is not one yet:
   answer them and offer.
 
@@ -71,14 +71,12 @@ Write the plan as JSON to `plan.json`:
 {
   "goal":   {"title": "...", "notes": "...", "ends_on": "YYYY-MM-DD"},
   "tasks":  [{"title": "...", "notes": "...", "at": "YYYY-MM-DDTHH:MM", "minutes": 20,
-              "alert_before_minutes": 0, "is_priority": false,
-              "recurrence": {"freq": "daily|weekly|monthly", "interval": 1, "weekdays": [1, 3]}}],
-  "events": [{"title": "...", "notes": "...", "at": "YYYY-MM-DDTHH:MM", "minutes": 90, "alert_before_minutes": 60}]
+              "is_priority": false}]
 }
 ```
 
-Everything except `goal.title` and at least one task or event is optional. `weekdays` are 0 (Sunday) to 6, weekly only.
-Do not write ids, links or time zones: the script adds them. A plan holds at most 24 tasks and events together.
+Everything except `goal.title` and at least one task is optional. Do not write ids, links or time zones: the script adds them.
+A plan holds at most 24 tasks, and no events, alerts or repeats (the check refuses them: they belong in the calendar).
 
 Design it:
 
@@ -87,10 +85,8 @@ Design it:
 - **Tasks.** Small and concrete, so there is always a next action. Give each an `at` (deadline or cue) when one matters.
   Time it relative to the end date the way a sensible person would: for a move, book the van weeks ahead, confirm the
   keys the day before, pack the day before. Use `minutes` for how long it takes.
-- **Events.** Things fixed in time: flights, hotel check-in, the dinner itself. Give each `at`, `minutes`, and an alert
-  only where being told ahead helps.
-- **Repeats.** A habit that serves the goal is a task with `recurrence` (daily, weekly on chosen weekdays, or monthly).
-  Keep its alert on the same day as its time.
+- **Events and repeats.** Things fixed in time (flights, hotel check-in, the dinner itself) and habits that serve the goal
+  (a weekly long run) are not in the plan. After it is applied, create them with `manage-calendar`.
 - **Your own follow-ups.** A reminder for yourself is not a task here: use `schedule` (a time) or `watch` (an event), with the
   job itself as the objective. It wakes this conversation.
 - **Times** are the person's local wall-clock time, `YYYY-MM-DDTHH:MM`, always with an hour and no zone. If they give a
@@ -109,24 +105,22 @@ Design it:
 The batch is all or nothing. Do not report the setup as made until the apply succeeds. Keep that idempotency key as the
 undo key.
 
-## 4. Create a single task or event
+## 4. Create a single task
 
-Use `life__tasks_create` for something to do: a time is a deadline or a cue, `alert_before_minutes` makes it a reminder,
-and `recurrence` makes it a habit. Use `life__calendar_events_create` for something that happens at a time whether or not
-anyone acts (a meeting, a flight, a dinner), with `at`, `minutes` and an alert where it helps. Link it to a goal with
-`life__links_set` (`from_kind` task or event, relation `serves`, `to_kind` intention) when it serves one; otherwise leave
-it unlinked. Every direct create or link call takes a fresh `idempotency_key`. Do not create a goal for a single item.
+Use `life__tasks_create` for something to do: a time is a deadline or a cue. Link it to a goal with `life__links_set`
+(`from_kind` task, relation `serves`, `to_kind` intention) when it serves one; otherwise leave it unlinked. Every direct
+create or link call takes a fresh `idempotency_key`. Do not create a goal for a single task. A meeting, a reminder or a repeat is
+not a task: use `manage-calendar`.
 
 ## 5. Change what exists
 
-Edit, do not start over. Every direct write takes a fresh `idempotency_key`; an edit, completion, snooze or archive also
+Edit, do not start over. Every direct write takes a fresh `idempotency_key`; an edit, completion or archive also
 needs the version you last read (`expected_version`). An update replaces the record's fields, so read the record first
 (from `life__intentions_list`/`life__tasks_list`, or the matching `*_get`), then send every field you want kept, including
-`title`, along with the change: `life__intentions_update`, `life__tasks_update`, `life__calendar_events_update`.
+`title`, along with the change: `life__intentions_update`, `life__tasks_update`.
 
 Use the tool that matches what they said: `life__tasks_complete` for done (a repeating task completes one occurrence: name
-it with `at`; an agent task takes `result`), `life__tasks_snooze`/`life__calendar_events_snooze` to defer an alert without
-moving the item, `life__intentions_archive`/`life__intentions_restore` to put a goal away or bring it back, and the
+it with `at`; an agent task takes `result`), `life__intentions_archive`/`life__intentions_restore` to put a goal away or bring it back, and the
 delete/restore tools when they want something gone (it can be restored). When a date moves (a flight, a deadline), look
 at what depends on it with `life__links_list` for the goal (`kind` intention) and move those too, telling the person what
 you changed; ask first if it is not obvious.
@@ -146,6 +140,6 @@ takes logged values, `view-builder` says how to use it. Only record what they sa
 
 ## 7. Tell the person
 
-Once the setup or change is applied, write your report in plain words: the goal (if any), the first few tasks and events
-with their times, which ones will tell them ahead of time, what changed and why, and that they can ask for any change.
+Once the setup or change is applied, write your report in plain words: the goal (if any), the first few tasks
+with their times, what changed and why, and that they can ask for any change.
 Include the undo key on its own line as `Undo key: <key>`. Do not invent anything.
