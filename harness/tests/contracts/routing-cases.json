@@ -15,11 +15,11 @@
   },
   {
    "request": "remind me to call Sam at 5",
-   "expect": "manage-goals"
+   "expect": "manage-calendar"
   },
   {
    "request": "set up a weekly habit to read for 30 minutes",
-   "expect": "manage-goals"
+   "expect": "manage-calendar"
   },
   {
    "request": "mark my passport task as done",
@@ -172,6 +172,22 @@
   {
    "request": "connect with Qian on LinkedIn",
    "expect": null
+  },
+  {
+   "request": "dentist appointment Thursday at 3",
+   "expect": "manage-calendar"
+  },
+  {
+   "request": "what's on my calendar tomorrow",
+   "expect": "manage-calendar"
+  },
+  {
+   "request": "move my flight to Friday",
+   "expect": "manage-calendar"
+  },
+  {
+   "request": "cancel the standup every Monday",
+   "expect": "manage-calendar"
   }
  ]
 }

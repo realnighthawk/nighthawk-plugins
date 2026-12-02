@@ -100,7 +100,7 @@ def test_reminders_compute_local_times_and_passport_validity():
     pack = next(t for t in out["tasks"] if t["title"].startswith("Pack"))
     assert check_in["at"] == "2026-06-02T09:00:00Z"  # 10:00 WEST, 24h before
     assert pack["at"] == "2026-06-02T17:00:00Z"        # 18:00 WEST the day before
-    assert pack["alert_before_minutes"] == 60
+    assert "alert_before_minutes" not in pack           # telling the person is the calendar's job
 
     brief["passport_expiry"] = "2026-11-01"
     out = travelplan.reminders(brief, {"time_zone": "Europe/Lisbon"},

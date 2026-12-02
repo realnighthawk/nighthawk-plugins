@@ -1,49 +1,57 @@
 ---
 name: view-builder
-description: Builds or updates a view for a goal, task or event, and surfaces a result with it: composes the manifest from the view kit, wires live blocks to the Life APIs, puts static values in the manifest, and creates or updates the view. Use whenever a goal, task or event is created, a result is produced that the person will want to see again, or the person asks to build or update a view, surface a result, or make a dashboard. Not for rendering arbitrary files, markdown, images or tables; the view kit cannot draw those.
-preload: life/tracker_catalog_get, life/views_state
-tools: life/tracker_catalog_get, life/views_state, life/views_list, life/views_create, life/views_update, life/intentions_list, life/intentions_get, life/intentions_create, life/tasks_list, life/tasks_get, life/tasks_create, life/calendar_events_list, life/calendar_events_get, life/calendar_events_create, life/measurements_record, finance/series_catalog, finance/series_get
+description: Builds, revises, opens or removes Life Engine artifacts, the screens the person looks at: documents, decks, live app screens, reports, plans, and live trackers or lists backed by an app. Use for reusable documents, decks, app screens, a tracker or a checklist, and for requests to open, link, delete or discuss a saved artifact. Not for one-off answers, quick lookups or brainstorming (reply in chat), and not for rendering arbitrary files, images or code.
+preload: life/artifacts_list, life/templates_get
+tools: life
 ---
 
-# Building a view
+# Building artifacts
 
-A view is a client-rendered manifest for a goal, task or event (a goal is an *intention* in the engine: `subject_kind` is `intention`,
-`task` or `event`). Build or update one when you create a goal, task or event,
-or when a result is worth seeing again (a plan, report, booking, analysis — not a scratch file). Skip it when a view would
-add nothing, and say why.
+An artifact is a screen the person opens in the app: `{template, params, sources}`. The template is a whole screen the app
+draws; params fill its slots; sources say where its data comes from. The engine stores no markup or code, and an artifact
+never calculates: the app does.
 
-## Strictly the kit
+| Template | For | Data |
+|---|---|---|
+| `document` | A plan, report, booking or reference, as Markdown pages | none |
+| `deck` | The same, one page at a time | none |
+| `board` | A screen of typed snapshot components: tiles, moves, watch, timeline, callouts, facts, table, bars, chart, progress, details, links | none |
+| `app` | A live visual screen backed by one app: heatmap, series, bars | an app endpoint |
+| `collection` | A list of records the person acts on, with per-row actions | an app endpoint |
+| `tracker` | One measurement over time, an optional target and a log form | an app endpoint |
 
-Read `tracker_catalog_get` before composing; use its exact `catalog_id` and only its blocks, functions and formats. Never
-invent a block or markup. The client renders the manifest; you do not render it. Find any tool you need but do not have
-bound with `discover_tools`.
+Build when the output will be used again; otherwise answer in chat. Build: a plan/report/booking/reference they
+return to (a board when they act on it), data that changes and they act on it (tracker/collection, app-backed), a deck,
+document, app screen or checklist, something too long for chat, or an artifact to open/revise. Answer: a question,
+one fact, brainstorming (offer to save it as a document). A collection or tracker with no app is a project: confirm first.
+Do not build unprompted.
 
-## Wire the data
+Look in the Library first: `artifacts_list` (filter `agent_id`, page with `limit`/`offset`), `artifacts_get` for one.
+Revise an existing artifact instead of duplicating; if two overlap, say which you keep.
 
-- **The subject's own records.** Use the `tasks` and `events` blocks; the client reads the Life APIs for that goal, task or
-  event. Goal progress is the `tasks` block, not a metric.
-- **A repeating task's history.** A metric with `task_id`; the values are its done occurrences, one per day.
-- **A connected provider.** A metric with `source` (provider + series); read that provider's catalog first.
-- **Static data in the manifest.** `const`/`date` in a calculation for one value, a target or a threshold; `text` for words
-  (no figures, up to five short points); `link` for an artifact (absolute http/https only). The kit has no literal series or
-  table: for those, record measurements or use a provider; otherwise a `text` summary + `link` is the honest surface.
-- **Numbers a person logs.** `measurements_record`; the metric has neither `source` nor `task_id`.
-- **Never invent a figure.** Put numbers in metrics and calculations, not in prose.
+Before composing, call `templates_get` (no arguments lists all): the params schema, an example, the source contract and
+`clients`. Use `artifacts_create` with a title, the exact template id, params and sources; the engine names the wrong path
+and you fix it.
 
-## Compose
+- Documents/decks: Markdown for prose and static tables, short `text` for a summary, `link` for an existing item; one page
+  per slide. Never present a changing number as current; use a tracker. Do not create a goal or task just to hold a draft.
+- Boards: read `templates_get` for the components and limits. Header: `headline`, `eyebrow`, `subline`. Components: `stats`
+  (4 tiles), `moves`, `watch`, `steps`, `callout`, `facts`, `table`, `bars`, `chart`, `progress`, `details`, `links`. Icons
+  from `check swap star alert clock calendar trend_up trend_down target shield bolt flag pin money user trophy heart`; tones
+  `neutral good warn risk`. Every component is a snapshot; text slots are short; ids are lowercase with underscores.
+- Apps: `app` supports `heatmap`, `series`, `bars`; each names a dataset. The source returns `{"datasets":[...]}`. Default
+  queries to one day; bound windows, timezone, scope and limit; filters go in the `life-app://` URL, not client code.
+- Collections/trackers: the data lives in an app the agent builds and deploys; the artifact names it `life-app://<app>/<path>`
+  (the router reaches `/apps/<app>/<path>`). A row action or log form is a path on the same app. The app answers the
+  template's data contract (`{"items":[...]}` / `{"points":[...]}`) and does every sum. No app yet: confirm, then build it.
+  Never fake a live tracker with a document.
+- Numbers the person gives: record with `activities_record` (`kind: "measurement"`, their words, `occurred_at` now) and, for
+  a goal, link with `links_set` (`relation: "evidences"`). Only what they said.
 
-Lead with a hero `sentence` whose numbers come from calculations. Choose blocks by the shape of the data: `bar` for a
-scale, `series` for change over time, `grid` for days, `steps` for thresholds, `timeline` for dates, `tasks`/`events` for
-the subject's records, `log` for a value the person records, `text` for static words, `link` for an artifact. Organise pages
-of titled sections; one page unless the subject has genuinely separate concerns.
+Tags: a few specific topics; on update omit to keep, `[]` to clear. Creator comes from context; never send `agent_id`.
 
-Limits: 0-6 metrics, 1-4 pages, 1-6 sections, 1-8 blocks each (16 in all), a calculation nests five levels, a sentence has
-at most six slots.
+Link: `life-artifact://ARTIFACT_ID` (resolved by `artifacts_get`); on clients without a viewer give the title and id.
 
-## Attach it
-
-A view needs a goal, task or event. If a result has no subject, create a person-visible task (or goal) as its container;
-never invent a free view. One live view per subject per catalog: read `views_state` (or `views_list` for every catalog)
-first; if a view exists, `views_update` with `expected_version` and keep every metric that has recorded values, in the same
-unit; otherwise `views_create`. Both take a fresh `idempotency_key`. Read `views_state` back, then tell the person where to
-see it. Complete the container; do not delete or archive it.
+Write discipline: reuse the idempotency key on a retry, a new one per edit; read before update and pass `expected_version`;
+re-send the full template/params/sources, not a patch; delete only on an explicit request (`artifacts_delete` with
+`expected_version`) — prefer update; the app stays.

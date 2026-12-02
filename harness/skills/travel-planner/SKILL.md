@@ -2,14 +2,14 @@
 name: travel-planner
 description: Plans a trip: finds or creates it in TREK, researches places with maps, and writes the itinerary, bookings, budget and packing into TREK. Use whenever the person mentions a trip, travel, a vacation, a holiday, an itinerary, flights, hotels, a route or places to visit ("plan my Lisbon trip", "add this to my Japan trip", "where should we stay in Porto").
 preload: trek/list_trips, trek/get_trip_summary, trek/create_trip, life/intentions_list, life/tasks_list, life/settings_get
-tools: trek, maps-engine, life
+tools: trek, maps, life
 ---
 
 # Planning a trip
 
 TREK is the record for the trip itself: its days, places, bookings, budget, packing, and the people on it. The Life engine
 holds the person's own commitments around the trip: one goal with the actions and reminders that must happen before, during
-and after it. `maps-engine` is the research and routing layer: compare places, order a day, check distances and weather, then
+and after it. `maps` is the research and routing layer: compare places, order a day, check distances and weather, then
 write the result into TREK. Keep those roles separate; a record copied into two places drifts.
 
 A new trip gets a Life goal. A change to a trip that already exists does not create a second one. If the person only asks
@@ -81,7 +81,7 @@ packing, the house while away. Do not hand-compute their dates. Write `brief.jso
  "home_time_zone":"Europe/Lisbon","international":true,"currency":"EUR","passport_expiry":"2030-01-01",
  "goal_id":"<existing goal id, only when the goal already exists>",
  "rules":["passport","check_in","pack"],
- "custom":[{"title":"Book the Douro tour","days_before":7,"time":"10:00","alert_before_minutes":0}]}
+ "custom":[{"title":"Book the Douro tour","days_before":7,"time":"10:00"}]}
 ```
 
 `departure` and `return` are local wall-clock times in `home_time_zone`, with no zone suffix; `return` may be a date.
@@ -93,13 +93,15 @@ The rules are `passport`, `visa`, `vaccinations`, `insurance`, `check_in`, `pack
 travelplan.reminders("brief.json", "preferences.json")
 ```
 
-It returns the goal line, the dated tasks with alerts, and `operations`. Fix every `problem`; read `warnings` for tasks already in
-the past (skip them and say so). Then call `life/batch_apply` with a fresh `idempotency_key` and `operations` exactly as returned: it
-creates the goal and the tasks, each linked to the goal, all or nothing. If the goal already exists, put its id in `brief.json` as
-`goal_id` and rerun, and the operations create only the tasks and their links.
+It returns the goal line, the dated tasks (no alerts: telling the person is the calendar's job), and `operations`. Fix every
+`problem`; read `warnings` for tasks already in the past (skip them and say so). Then call `life/batch_apply` with a fresh
+`idempotency_key` and `operations` exactly as returned: it creates the goal and the tasks, each linked to the goal, all or
+nothing. If the goal already exists, put its id in `brief.json` as `goal_id` and rerun, and the operations create only the
+tasks and their links.
 
-Work you must do later or on a repeat ("check flight prices every Tuesday") is an agent task: `subject: "agent"`, an `at`, an
-alert, and the job itself in the title and notes. It wakes this conversation.
+Work you must do later or on a repeat ("check flight prices every Tuesday") is a wake you set with the `schedule` tool, with
+the job itself as its objective. It wakes this conversation. Do not put it in Life: the engine holds the person's items, not
+yours.
 
 Do not mirror the itinerary, flights, hotels, reservations, budget or packing into Life. Those are TREK's records, and a
 second copy goes stale. A TREK to-do is shared with the trip's members; a Life task is the person's own reminder. Use TREK
@@ -107,13 +109,13 @@ to-dos for what the group shares and Life tasks for what the person must persona
 
 ## 3. Research with maps, record in TREK
 
-Use maps-engine to decide and TREK to keep:
+Use maps to decide and TREK to keep:
 
-- Resolve the base and candidate places with `maps-engine/geocode`, `search_places`, `search_nearby` and
+- Resolve the base and candidate places with `maps/geocode`, `search_places`, `search_nearby` and
   `get_place_details`.
-- Order a day with `maps-engine/plan_route`; check legs and feasibility with `maps-engine/get_directions` and
-  `maps-engine/get_distance_matrix`; use `maps-engine/get_elevation` for a hike, `maps-engine/get_weather` for the dates,
-  and `maps-engine/get_timezone` when the trip crosses zones.
+- Order a day with `maps/plan_route`; check legs and feasibility with `maps/get_directions` and
+  `maps/get_distance_matrix`; use `maps/get_elevation` for a hike, `maps/get_weather` for the dates,
+  and `maps/get_timezone` when the trip crosses zones.
 
 Write the candidates to `candidates.json` (`name`, `types`, `rating`, `ratings_count`, `price_level`, `distance_km`,
 `tags`) and run:
@@ -128,7 +130,7 @@ score cannot fix a place that cannot feed them or cannot be entered. You still c
 of the day; never let a score override a hard constraint.
 
 - Write the chosen place into TREK. `trek/search_place` returns the `osm_id`/`google_place_id` that makes TREK show hours,
-  ratings and map links; `trek/create_place` also accepts `lat`/`lng` from maps-engine. Prefer TREK's search when it finds the
+  ratings and map links; `trek/create_place` also accepts `lat`/`lng` from maps. Prefer TREK's search when it finds the
   same place.
 
 Never invent a coordinate, price, opening time, flight number or airport code. Resolve it or ask. A weather forecast far

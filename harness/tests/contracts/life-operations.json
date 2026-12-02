@@ -73,10 +73,6 @@
     "state": {
      "description": "active (default), deleted or all",
      "type": "string"
-    },
-    "subject": {
-     "description": "person (default) or agent",
-     "type": "string"
     }
    },
    "type": "object"
@@ -115,10 +111,6 @@
      "description": "person (default), agent or connector",
      "type": "string"
     },
-    "subject": {
-     "description": "person (default) or agent",
-     "type": "string"
-    },
     "text": {
      "description": "what happened, 1-2000 characters",
      "type": "string"
@@ -129,6 +121,192 @@
     "actor",
     "text",
     "occurred_at"
+   ],
+   "type": "object"
+  },
+  "artifacts_create": {
+   "additionalProperties": false,
+   "properties": {
+    "idempotency_key": {
+     "description": "1-128 characters, unique per intended write; resend the same key to retry safely",
+     "type": "string"
+    },
+    "params": {
+     "description": "the template's params object; its shape is params_schema in templates_get"
+    },
+    "sources": {
+     "description": "where the template's data comes from; omit for a document that needs none",
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "id": {
+        "description": "lowercase identifier the template's params use to refer to this source",
+        "type": "string"
+       },
+       "url": {
+        "description": "life-app://<app>/<path>: an app of this person, reached through the router at /apps/<app>/<path>",
+        "type": "string"
+       }
+      },
+      "required": [
+       "id",
+       "url"
+      ],
+      "type": "object"
+     },
+     "type": [
+      "null",
+      "array"
+     ]
+    },
+    "tags": {
+     "description": "optional topical tags; trimmed, lowercased and deduplicated",
+     "items": {
+      "type": "string"
+     },
+     "type": [
+      "null",
+      "array"
+     ]
+    },
+    "template": {
+     "description": "a template id from templates_get, such as document.v1",
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "idempotency_key",
+    "title",
+    "template",
+    "params"
+   ],
+   "type": "object"
+  },
+  "artifacts_delete": {
+   "additionalProperties": false,
+   "properties": {
+    "expected_version": {
+     "description": "the version you last read; a stale version is rejected",
+     "type": "integer"
+    },
+    "id": {
+     "description": "record UUID",
+     "type": "string"
+    },
+    "idempotency_key": {
+     "description": "1-128 characters, unique per intended write; resend the same key to retry safely",
+     "type": "string"
+    }
+   },
+   "required": [
+    "idempotency_key",
+    "id",
+    "expected_version"
+   ],
+   "type": "object"
+  },
+  "artifacts_get": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "description": "record UUID",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "artifacts_list": {
+   "additionalProperties": false,
+   "properties": {
+    "agent_id": {
+     "description": "only artifacts created by this agent ID; omit for all artifacts",
+     "type": "string"
+    },
+    "limit": {
+     "description": "1-200, default 50",
+     "type": "integer"
+    },
+    "offset": {
+     "description": "0-1000000, default 0",
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  },
+  "artifacts_update": {
+   "additionalProperties": false,
+   "properties": {
+    "expected_version": {
+     "description": "the version you last read; a stale version is rejected",
+     "type": "integer"
+    },
+    "id": {
+     "description": "record UUID",
+     "type": "string"
+    },
+    "idempotency_key": {
+     "description": "1-128 characters, unique per intended write; resend the same key to retry safely",
+     "type": "string"
+    },
+    "params": {
+     "description": "the template's params object; its shape is params_schema in templates_get"
+    },
+    "sources": {
+     "description": "where the template's data comes from; omit for a document that needs none",
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "id": {
+        "description": "lowercase identifier the template's params use to refer to this source",
+        "type": "string"
+       },
+       "url": {
+        "description": "life-app://<app>/<path>: an app of this person, reached through the router at /apps/<app>/<path>",
+        "type": "string"
+       }
+      },
+      "required": [
+       "id",
+       "url"
+      ],
+      "type": "object"
+     },
+     "type": [
+      "null",
+      "array"
+     ]
+    },
+    "tags": {
+     "description": "replace the tags; omit to keep them or send [] to clear them",
+     "items": {
+      "type": "string"
+     },
+     "type": [
+      "null",
+      "array"
+     ]
+    },
+    "template": {
+     "description": "a template id from templates_get, such as document.v1",
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "idempotency_key",
+    "id",
+    "expected_version",
+    "title",
+    "template",
+    "params"
    ],
    "type": "object"
   },
@@ -152,7 +330,7 @@
         "description": "that operation's own input; leave out idempotency_key, the batch sets it. Give each new record an id so later operations can refer to it"
        },
        "operation": {
-        "description": "a create operation: intentions_create, commitments_create, states_create, activities_record, links_set, tasks_create, calendar_events_create or views_create",
+        "description": "a create operation: intentions_create, commitments_create, states_create, activities_record, links_set or tasks_create",
         "type": "string"
        }
       },
@@ -186,7 +364,7 @@
         "description": "that operation's own input; leave out idempotency_key, the batch sets it. Give each new record an id so later operations can refer to it"
        },
        "operation": {
-        "description": "a create operation: intentions_create, commitments_create, states_create, activities_record, links_set, tasks_create, calendar_events_create or views_create",
+        "description": "a create operation: intentions_create, commitments_create, states_create, activities_record, links_set or tasks_create",
         "type": "string"
        }
       },
@@ -225,358 +403,30 @@
    ],
    "type": "object"
   },
-  "calendar_events_cancel": {
+  "beliefs_list": {
    "additionalProperties": false,
-   "properties": {
-    "expected_version": {
-     "description": "the version you last read; a stale version is rejected",
-     "type": "integer"
-    },
-    "id": {
-     "description": "record UUID",
-     "type": "string"
-    },
-    "idempotency_key": {
-     "description": "1-128 characters, unique per intended write; resend the same key to retry safely",
-     "type": "string"
-    }
-   },
-   "required": [
-    "idempotency_key",
-    "id",
-    "expected_version"
-   ],
    "type": "object"
   },
-  "calendar_events_create": {
+  "beliefs_review": {
    "additionalProperties": false,
    "properties": {
-    "alert_before_minutes": {
-     "description": "tell the owner this many minutes before at (0 = at the time), up to 10080; requires at. Omit for no alert",
-     "type": [
-      "null",
-      "integer"
-     ]
-    },
-    "at": {
-     "description": "RFC 3339 instant: a task's deadline or cue, an event's start. An event requires it",
-     "type": [
-      "null",
-      "string"
-     ]
-    },
-    "derived_from": {
-     "description": "when an agent promoted a memory candidate: {bank_id, record_id, snapshot}"
-    },
-    "id": {
-     "description": "optional client-generated UUID so a later operation in the same batch can refer to it",
+    "action": {
+     "description": "confirm or correct",
      "type": "string"
     },
-    "idempotency_key": {
-     "description": "1-128 characters, unique per intended write; resend the same key to retry safely",
+    "detail": {
+     "description": "the corrected value, for correct",
      "type": "string"
-    },
-    "minutes": {
-     "description": "how long it takes, 1-1440",
-     "type": [
-      "null",
-      "integer"
-     ]
-    },
-    "notes": {
-     "description": "short detail, up to 2000 characters",
-     "type": "string"
-    },
-    "origin": {
-     "description": "person (default) or agent: who authored it",
-     "type": "string"
-    },
-    "recurrence": {
-     "additionalProperties": false,
-     "description": "optional repeat; requires at",
-     "properties": {
-      "freq": {
-       "description": "daily, weekly or monthly",
-       "type": "string"
-      },
-      "interval": {
-       "description": "repeat every N days/weeks/months, 1-365, default 1",
-       "type": "integer"
-      },
-      "weekdays": {
-       "description": "weekly only: days of the week, 0 = Sunday to 6 = Saturday; empty repeats on the due date's weekday",
-       "items": {
-        "type": "integer"
-       },
-       "type": [
-        "null",
-        "array"
-       ]
-      }
-     },
-     "required": [
-      "freq"
-     ],
-     "type": [
-      "null",
-      "object"
-     ]
-    },
-    "subject": {
-     "description": "person (default), or agent for a record of your own, which the person's screens do not show; an agent's record with an alert wakes the conversation you create it from",
-     "type": "string"
-    },
-    "time_zone": {
-     "description": "IANA zone the person lives in; a repeat keeps this zone's wall-clock time. Default UTC",
-     "type": "string"
-    },
-    "title": {
-     "description": "1-200 characters",
-     "type": "string"
-    }
-   },
-   "required": [
-    "idempotency_key",
-    "title"
-   ],
-   "type": "object"
-  },
-  "calendar_events_delete": {
-   "additionalProperties": false,
-   "properties": {
-    "expected_version": {
-     "description": "the version you last read; a stale version is rejected",
-     "type": "integer"
-    },
-    "id": {
-     "description": "record UUID",
-     "type": "string"
-    },
-    "idempotency_key": {
-     "description": "1-128 characters, unique per intended write; resend the same key to retry safely",
-     "type": "string"
-    }
-   },
-   "required": [
-    "idempotency_key",
-    "id",
-    "expected_version"
-   ],
-   "type": "object"
-  },
-  "calendar_events_get": {
-   "additionalProperties": false,
-   "properties": {
-    "id": {
-     "description": "record UUID",
-     "type": "string"
-    }
-   },
-   "required": [
-    "id"
-   ],
-   "type": "object"
-  },
-  "calendar_events_list": {
-   "additionalProperties": false,
-   "properties": {
-    "after": {
-     "description": "RFC 3339; only events at or after this time",
-     "type": "string"
-    },
-    "before": {
-     "description": "RFC 3339; only events before this time",
-     "type": "string"
-    },
-    "limit": {
-     "description": "1-200, default 50",
-     "type": "integer"
-    },
-    "offset": {
-     "description": "0-1000000, default 0",
-     "type": "integer"
-    },
-    "search": {
-     "description": "literal text to find",
-     "type": "string"
-    },
-    "state": {
-     "description": "active (default), deleted or all",
-     "type": "string"
-    },
-    "status": {
-     "description": "upcoming (default), past, cancelled or all",
-     "type": "string"
-    },
-    "subject": {
-     "description": "person (default) or agent",
-     "type": "string"
-    }
-   },
-   "type": "object"
-  },
-  "calendar_events_restore": {
-   "additionalProperties": false,
-   "properties": {
-    "expected_version": {
-     "description": "the version you last read; a stale version is rejected",
-     "type": "integer"
-    },
-    "id": {
-     "description": "record UUID",
-     "type": "string"
-    },
-    "idempotency_key": {
-     "description": "1-128 characters, unique per intended write; resend the same key to retry safely",
-     "type": "string"
-    }
-   },
-   "required": [
-    "idempotency_key",
-    "id",
-    "expected_version"
-   ],
-   "type": "object"
-  },
-  "calendar_events_snooze": {
-   "additionalProperties": false,
-   "properties": {
-    "expected_version": {
-     "description": "the version you last read; a stale version is rejected",
-     "type": "integer"
-    },
-    "id": {
-     "description": "record UUID",
-     "type": "string"
-    },
-    "idempotency_key": {
-     "description": "1-128 characters, unique per intended write; resend the same key to retry safely",
-     "type": "string"
-    },
-    "until": {
-     "description": "RFC 3339 instant in the future the alert is deferred to",
-     "type": "string"
-    }
-   },
-   "required": [
-    "idempotency_key",
-    "id",
-    "expected_version",
-    "until"
-   ],
-   "type": "object"
-  },
-  "calendar_events_uncancel": {
-   "additionalProperties": false,
-   "properties": {
-    "expected_version": {
-     "description": "the version you last read; a stale version is rejected",
-     "type": "integer"
-    },
-    "id": {
-     "description": "record UUID",
-     "type": "string"
-    },
-    "idempotency_key": {
-     "description": "1-128 characters, unique per intended write; resend the same key to retry safely",
-     "type": "string"
-    }
-   },
-   "required": [
-    "idempotency_key",
-    "id",
-    "expected_version"
-   ],
-   "type": "object"
-  },
-  "calendar_events_update": {
-   "additionalProperties": false,
-   "properties": {
-    "alert_before_minutes": {
-     "description": "tell the owner this many minutes before at (0 = at the time), up to 10080; requires at. Omit for no alert",
-     "type": [
-      "null",
-      "integer"
-     ]
-    },
-    "at": {
-     "description": "RFC 3339 instant: a task's deadline or cue, an event's start. An event requires it",
-     "type": [
-      "null",
-      "string"
-     ]
-    },
-    "derived_from": {
-     "description": "when an agent promoted a memory candidate: {bank_id, record_id, snapshot}"
     },
     "expected_version": {
-     "description": "the version you last read; a stale version is rejected",
      "type": "integer"
     },
     "id": {
-     "description": "record UUID",
+     "description": "state:id",
      "type": "string"
     },
     "idempotency_key": {
      "description": "1-128 characters, unique per intended write; resend the same key to retry safely",
-     "type": "string"
-    },
-    "minutes": {
-     "description": "how long it takes, 1-1440",
-     "type": [
-      "null",
-      "integer"
-     ]
-    },
-    "notes": {
-     "description": "short detail, up to 2000 characters",
-     "type": "string"
-    },
-    "origin": {
-     "description": "person (default) or agent: who authored it",
-     "type": "string"
-    },
-    "recurrence": {
-     "additionalProperties": false,
-     "description": "optional repeat; requires at",
-     "properties": {
-      "freq": {
-       "description": "daily, weekly or monthly",
-       "type": "string"
-      },
-      "interval": {
-       "description": "repeat every N days/weeks/months, 1-365, default 1",
-       "type": "integer"
-      },
-      "weekdays": {
-       "description": "weekly only: days of the week, 0 = Sunday to 6 = Saturday; empty repeats on the due date's weekday",
-       "items": {
-        "type": "integer"
-       },
-       "type": [
-        "null",
-        "array"
-       ]
-      }
-     },
-     "required": [
-      "freq"
-     ],
-     "type": [
-      "null",
-      "object"
-     ]
-    },
-    "subject": {
-     "description": "person (default), or agent for a record of your own, which the person's screens do not show; an agent's record with an alert wakes the conversation you create it from",
-     "type": "string"
-    },
-    "time_zone": {
-     "description": "IANA zone the person lives in; a repeat keeps this zone's wall-clock time. Default UTC",
-     "type": "string"
-    },
-    "title": {
-     "description": "1-200 characters",
      "type": "string"
     }
    },
@@ -584,7 +434,7 @@
     "idempotency_key",
     "id",
     "expected_version",
-    "title"
+    "action"
    ],
    "type": "object"
   },
@@ -618,13 +468,6 @@
   "commitments_create": {
    "additionalProperties": false,
    "properties": {
-    "alert_before_minutes": {
-     "description": "tell the owner this many minutes before due_at (0 = at the time), up to 10080",
-     "type": [
-      "null",
-      "integer"
-     ]
-    },
     "consequence": {
      "description": "what happens if it is missed, up to 500 characters",
      "type": "string"
@@ -696,10 +539,6 @@
       "null",
       "object"
      ]
-    },
-    "subject": {
-     "description": "person (default) or agent",
-     "type": "string"
     },
     "time_zone": {
      "description": "IANA zone the person lives in; default UTC",
@@ -773,10 +612,6 @@
     },
     "status": {
      "description": "open (default), met, missed, renegotiated, waived or all",
-     "type": "string"
-    },
-    "subject": {
-     "description": "person (default) or agent",
      "type": "string"
     }
    },
@@ -862,13 +697,6 @@
   "commitments_update": {
    "additionalProperties": false,
    "properties": {
-    "alert_before_minutes": {
-     "description": "tell the owner this many minutes before due_at (0 = at the time), up to 10080",
-     "type": [
-      "null",
-      "integer"
-     ]
-    },
     "consequence": {
      "description": "what happens if it is missed, up to 500 characters",
      "type": "string"
@@ -945,10 +773,6 @@
       "object"
      ]
     },
-    "subject": {
-     "description": "person (default) or agent",
-     "type": "string"
-    },
     "time_zone": {
      "description": "IANA zone the person lives in; default UTC",
      "type": "string"
@@ -991,20 +815,6 @@
     "id",
     "expected_version"
    ],
-   "type": "object"
-  },
-  "day_get": {
-   "additionalProperties": false,
-   "properties": {
-    "day": {
-     "description": "local date YYYY-MM-DD in the person's time zone; default today",
-     "type": "string"
-    },
-    "subject": {
-     "description": "person (default) or agent",
-     "type": "string"
-    }
-   },
    "type": "object"
   },
   "decisions_create": {
@@ -1066,10 +876,6 @@
     },
     "question": {
      "description": "the choice, 1-500 characters, in the person's words",
-     "type": "string"
-    },
-    "subject": {
-     "description": "person (default) or agent",
      "type": "string"
     }
    },
@@ -1165,10 +971,6 @@
     },
     "status": {
      "description": "open (default), decided, deferred, expired or all",
-     "type": "string"
-    },
-    "subject": {
-     "description": "person (default) or agent",
      "type": "string"
     }
    },
@@ -1296,10 +1098,6 @@
     "question": {
      "description": "the choice, 1-500 characters, in the person's words",
      "type": "string"
-    },
-    "subject": {
-     "description": "person (default) or agent",
-     "type": "string"
     }
    },
    "required": [
@@ -1330,34 +1128,34 @@
    ],
    "type": "object"
   },
-  "events_deliver": {
+  "events_pending": {
+   "additionalProperties": false,
+   "type": "object"
+  },
+  "feed_act": {
    "additionalProperties": false,
    "properties": {
-    "detail": {
-     "description": "what happened, in one sentence",
+    "action": {
+     "description": "the action id the item offered",
      "type": "string"
     },
-    "event_id": {
-     "description": "this occurrence, durable and deterministic so a re-delivery is recognised",
+    "id": {
+     "description": "the feed item id",
      "type": "string"
     },
-    "event_key": {
-     "description": "the class of notice, as the engine that raised it names it",
-     "type": "string"
-    },
-    "source": {
-     "description": "the connection that raised it",
+    "idempotency_key": {
+     "description": "1-128 characters, unique per intended write; resend the same key to retry safely",
      "type": "string"
     }
    },
    "required": [
-    "event_key",
-    "event_id",
-    "detail"
+    "idempotency_key",
+    "id",
+    "action"
    ],
    "type": "object"
   },
-  "events_pending": {
+  "feed_get": {
    "additionalProperties": false,
    "type": "object"
   },
@@ -1365,7 +1163,7 @@
    "additionalProperties": false,
    "properties": {
     "entity_type": {
-     "description": "intention, task, event, commitment, decision, state, activity, view, measurement or settings",
+     "description": "intention, task, commitment, decision, state, activity or settings",
      "type": "string"
     },
     "id": {
@@ -1455,10 +1253,6 @@
      "description": "active (default), satisfied or abandoned",
      "type": "string"
     },
-    "subject": {
-     "description": "person (default) or agent",
-     "type": "string"
-    },
     "target": {
      "additionalProperties": false,
      "description": "optional number to reach",
@@ -1527,10 +1321,6 @@
     "status": {
      "description": "active (default), satisfied, abandoned or all",
      "type": "string"
-    },
-    "subject": {
-     "description": "person (default) or agent",
-     "type": "string"
     }
    },
    "type": "object"
@@ -1597,10 +1387,6 @@
     },
     "status": {
      "description": "active (default), satisfied or abandoned",
-     "type": "string"
-    },
-    "subject": {
-     "description": "person (default) or agent",
      "type": "string"
     },
     "target": {
@@ -1704,7 +1490,7 @@
      "type": "string"
     },
     "from_kind": {
-     "description": "intention, commitment, decision, state, activity, task or event",
+     "description": "intention, commitment, decision, state, activity or task",
      "type": "string"
     },
     "idempotency_key": {
@@ -1719,7 +1505,7 @@
      "type": "string"
     },
     "to_kind": {
-     "description": "intention, commitment, decision, state, activity, task or event",
+     "description": "intention, commitment, decision, state, activity or task",
      "type": "string"
     }
    },
@@ -1730,108 +1516,6 @@
     "relation",
     "to_kind",
     "to_id"
-   ],
-   "type": "object"
-  },
-  "measurements_delete": {
-   "additionalProperties": false,
-   "properties": {
-    "expected_version": {
-     "description": "the version you last read; a stale version is rejected",
-     "type": "integer"
-    },
-    "id": {
-     "description": "record UUID",
-     "type": "string"
-    },
-    "idempotency_key": {
-     "description": "1-128 characters, unique per intended write; resend the same key to retry safely",
-     "type": "string"
-    }
-   },
-   "required": [
-    "idempotency_key",
-    "id",
-    "expected_version"
-   ],
-   "type": "object"
-  },
-  "measurements_record": {
-   "additionalProperties": false,
-   "properties": {
-    "idempotency_key": {
-     "description": "1-128 characters, unique per intended write; resend the same key to retry safely",
-     "type": "string"
-    },
-    "measured_at": {
-     "description": "RFC 3339 observation time; default now; must not be in the future",
-     "type": [
-      "null",
-      "string"
-     ]
-    },
-    "metric_id": {
-     "type": "string"
-    },
-    "notes": {
-     "description": "optional context, up to 1000 characters",
-     "type": "string"
-    },
-    "subject_id": {
-     "type": "string"
-    },
-    "subject_kind": {
-     "description": "intention, task or event",
-     "type": "string"
-    },
-    "value": {
-     "type": "number"
-    }
-   },
-   "required": [
-    "idempotency_key",
-    "subject_kind",
-    "subject_id",
-    "metric_id",
-    "value"
-   ],
-   "type": "object"
-  },
-  "measurements_update": {
-   "additionalProperties": false,
-   "properties": {
-    "expected_version": {
-     "description": "the version you last read; a stale version is rejected",
-     "type": "integer"
-    },
-    "id": {
-     "description": "record UUID",
-     "type": "string"
-    },
-    "idempotency_key": {
-     "description": "1-128 characters, unique per intended write; resend the same key to retry safely",
-     "type": "string"
-    },
-    "measured_at": {
-     "description": "RFC 3339 observation time; default now; must not be in the future",
-     "type": [
-      "null",
-      "string"
-     ]
-    },
-    "notes": {
-     "description": "optional context, up to 1000 characters",
-     "type": "string"
-    },
-    "value": {
-     "type": "number"
-    }
-   },
-   "required": [
-    "idempotency_key",
-    "id",
-    "expected_version",
-    "value"
    ],
    "type": "object"
   },
@@ -1907,10 +1591,6 @@
     },
     "status": {
      "description": "confirmed (default), retracted or superseded",
-     "type": "string"
-    },
-    "subject": {
-     "description": "person (default) or agent",
      "type": "string"
     },
     "topic": {
@@ -2003,10 +1683,6 @@
     },
     "status": {
      "description": "confirmed (default), retracted, superseded or all",
-     "type": "string"
-    },
-    "subject": {
-     "description": "person (default) or agent",
      "type": "string"
     },
     "topic": {
@@ -2104,10 +1780,6 @@
      "description": "confirmed (default), retracted or superseded",
      "type": "string"
     },
-    "subject": {
-     "description": "person (default) or agent",
-     "type": "string"
-    },
     "topic": {
      "description": "what it is about, 1-200 characters",
      "type": "string"
@@ -2146,15 +1818,8 @@
      "description": "person (default) or agent: who did it",
      "type": "string"
     },
-    "at": {
-     "description": "RFC 3339 occurrence being done, for a repeating task; default the one now due, else the next",
-     "type": [
-      "null",
-      "string"
-     ]
-    },
     "done": {
-     "description": "default true; false reopens a task that was marked done (the named occurrence, for a repeating one)",
+     "description": "default true; false reopens a task that was marked done",
      "type": [
       "null",
       "boolean"
@@ -2187,15 +1852,8 @@
   "tasks_create": {
    "additionalProperties": false,
    "properties": {
-    "alert_before_minutes": {
-     "description": "tell the owner this many minutes before at (0 = at the time), up to 10080; requires at. Omit for no alert",
-     "type": [
-      "null",
-      "integer"
-     ]
-    },
     "at": {
-     "description": "RFC 3339 instant: a task's deadline or cue, an event's start. An event requires it",
+     "description": "RFC 3339 instant: a deadline or cue",
      "type": [
       "null",
       "string"
@@ -2228,45 +1886,6 @@
     },
     "origin": {
      "description": "person (default) or agent: who authored it",
-     "type": "string"
-    },
-    "recurrence": {
-     "additionalProperties": false,
-     "description": "optional repeat; requires at",
-     "properties": {
-      "freq": {
-       "description": "daily, weekly or monthly",
-       "type": "string"
-      },
-      "interval": {
-       "description": "repeat every N days/weeks/months, 1-365, default 1",
-       "type": "integer"
-      },
-      "weekdays": {
-       "description": "weekly only: days of the week, 0 = Sunday to 6 = Saturday; empty repeats on the due date's weekday",
-       "items": {
-        "type": "integer"
-       },
-       "type": [
-        "null",
-        "array"
-       ]
-      }
-     },
-     "required": [
-      "freq"
-     ],
-     "type": [
-      "null",
-      "object"
-     ]
-    },
-    "subject": {
-     "description": "person (default), or agent for a record of your own, which the person's screens do not show; an agent's record with an alert wakes the conversation you create it from",
-     "type": "string"
-    },
-    "time_zone": {
-     "description": "IANA zone the person lives in; a repeat keeps this zone's wall-clock time. Default UTC",
      "type": "string"
     },
     "title": {
@@ -2316,23 +1935,6 @@
    ],
    "type": "object"
   },
-  "tasks_history": {
-   "additionalProperties": false,
-   "properties": {
-    "days": {
-     "description": "how many recent days, ending today, 1-90, default 30",
-     "type": "integer"
-    },
-    "id": {
-     "description": "UUID of a repeating task",
-     "type": "string"
-    }
-   },
-   "required": [
-    "id"
-   ],
-   "type": "object"
-  },
   "tasks_list": {
    "additionalProperties": false,
    "properties": {
@@ -2363,10 +1965,6 @@
     "status": {
      "description": "open (default), done or all",
      "type": "string"
-    },
-    "subject": {
-     "description": "person (default) or agent",
-     "type": "string"
     }
    },
    "type": "object"
@@ -2394,46 +1992,11 @@
    ],
    "type": "object"
   },
-  "tasks_snooze": {
-   "additionalProperties": false,
-   "properties": {
-    "expected_version": {
-     "description": "the version you last read; a stale version is rejected",
-     "type": "integer"
-    },
-    "id": {
-     "description": "record UUID",
-     "type": "string"
-    },
-    "idempotency_key": {
-     "description": "1-128 characters, unique per intended write; resend the same key to retry safely",
-     "type": "string"
-    },
-    "until": {
-     "description": "RFC 3339 instant in the future the alert is deferred to",
-     "type": "string"
-    }
-   },
-   "required": [
-    "idempotency_key",
-    "id",
-    "expected_version",
-    "until"
-   ],
-   "type": "object"
-  },
   "tasks_update": {
    "additionalProperties": false,
    "properties": {
-    "alert_before_minutes": {
-     "description": "tell the owner this many minutes before at (0 = at the time), up to 10080; requires at. Omit for no alert",
-     "type": [
-      "null",
-      "integer"
-     ]
-    },
     "at": {
-     "description": "RFC 3339 instant: a task's deadline or cue, an event's start. An event requires it",
+     "description": "RFC 3339 instant: a deadline or cue",
      "type": [
       "null",
       "string"
@@ -2472,45 +2035,6 @@
      "description": "person (default) or agent: who authored it",
      "type": "string"
     },
-    "recurrence": {
-     "additionalProperties": false,
-     "description": "optional repeat; requires at",
-     "properties": {
-      "freq": {
-       "description": "daily, weekly or monthly",
-       "type": "string"
-      },
-      "interval": {
-       "description": "repeat every N days/weeks/months, 1-365, default 1",
-       "type": "integer"
-      },
-      "weekdays": {
-       "description": "weekly only: days of the week, 0 = Sunday to 6 = Saturday; empty repeats on the due date's weekday",
-       "items": {
-        "type": "integer"
-       },
-       "type": [
-        "null",
-        "array"
-       ]
-      }
-     },
-     "required": [
-      "freq"
-     ],
-     "type": [
-      "null",
-      "object"
-     ]
-    },
-    "subject": {
-     "description": "person (default), or agent for a record of your own, which the person's screens do not show; an agent's record with an alert wakes the conversation you create it from",
-     "type": "string"
-    },
-    "time_zone": {
-     "description": "IANA zone the person lives in; a repeat keeps this zone's wall-clock time. Default UTC",
-     "type": "string"
-    },
     "title": {
      "description": "1-200 characters",
      "type": "string"
@@ -2524,1991 +2048,16 @@
    ],
    "type": "object"
   },
-  "tracker_catalog_get": {
-   "additionalProperties": false,
-   "properties": {
-    "catalog_id": {
-     "description": "omit to list all supported client catalogs; otherwise request an exact id",
-     "type": "string"
-    }
-   },
-   "type": "object"
-  },
-  "views_create": {
-   "additionalProperties": false,
-   "properties": {
-    "catalog_id": {
-     "description": "exact versioned catalog id from tracker_catalog_get; names the app and platform that renders it",
-     "type": "string"
-    },
-    "id": {
-     "description": "optional client-generated UUID, so a plan can refer to the view before it exists",
-     "type": "string"
-    },
-    "idempotency_key": {
-     "description": "1-128 characters, unique per intended write; resend the same key to retry safely",
-     "type": "string"
-    },
-    "metrics": {
-     "description": "0-6 measurements the blocks refer to; observations are recorded separately, never generated here",
-     "items": {
-      "additionalProperties": false,
-      "properties": {
-       "id": {
-        "description": "stable lowercase identifier, 1-64 characters; never change its unit after recording data",
-        "type": "string"
-       },
-       "label": {
-        "description": "human-readable measurement name, 1-80 characters",
-        "type": "string"
-       },
-       "maximum": {
-        "type": [
-         "null",
-         "number"
-        ]
-       },
-       "minimum": {
-        "type": [
-         "null",
-         "number"
-        ]
-       },
-       "source": {
-        "additionalProperties": false,
-        "description": "a data provider's series the values come from, read live. Leave both source and task_id out when the person logs the values by hand",
-        "properties": {
-         "granularity": {
-          "description": "day, week or month: the resolution the client asks the provider for; omitted means day",
-          "type": "string"
-         },
-         "provider": {
-          "description": "the data engine that holds the series, a lowercase identifier such as health",
-          "type": "string"
-         },
-         "series": {
-          "description": "a series that provider lists in its catalog, a lowercase identifier such as body_weight",
-          "type": "string"
-         }
-        },
-        "required": [
-         "provider",
-         "series"
-        ],
-        "type": [
-         "null",
-         "object"
-        ]
-       },
-       "target": {
-        "description": "optional desired value; not a fabricated observation",
-        "type": [
-         "null",
-         "number"
-        ]
-       },
-       "task_id": {
-        "description": "a repeating task of this person whose done occurrences are the values (one per day done); instead of source",
-        "type": "string"
-       },
-       "unit": {
-        "description": "measurement unit, 1-24 characters, e.g. kg, km, books",
-        "type": "string"
-       }
-      },
-      "required": [
-       "id",
-       "label",
-       "unit"
-      ],
-      "type": "object"
-     },
-     "type": [
-      "null",
-      "array"
-     ]
-    },
-    "pages": {
-     "description": "1-4 pages; one page shows no tabs",
-     "items": {
-      "additionalProperties": false,
-      "properties": {
-       "id": {
-        "description": "stable lowercase identifier, unique within the view",
-        "type": "string"
-       },
-       "sections": {
-        "description": "1-6 sections in display order",
-        "items": {
-         "additionalProperties": false,
-         "properties": {
-          "blocks": {
-           "description": "1-8 blocks in display order",
-           "items": {
-            "additionalProperties": false,
-            "properties": {
-             "aggregate": {
-              "description": "series: how a group becomes one value: sum, mean or last",
-              "type": "string"
-             },
-             "band": {
-              "additionalProperties": false,
-              "description": "series: a shaded range (a target zone)",
-              "properties": {
-               "from": {
-                "description": "A calculation the client runs on live data: fn is a function from tracker_catalog_get, plus only the parameters that function takes. args hold more calculations (five levels at most).",
-                "properties": {
-                 "args": {
-                  "items": {
-                   "type": [
-                    "object"
-                   ]
-                  },
-                  "type": [
-                   "array"
-                  ]
-                 },
-                 "date": {
-                  "type": [
-                   "string"
-                  ]
-                 },
-                 "fn": {
-                  "type": [
-                   "string"
-                  ]
-                 },
-                 "metric": {
-                  "type": [
-                   "string"
-                  ]
-                 },
-                 "per": {
-                  "type": [
-                   "string"
-                  ]
-                 },
-                 "period": {
-                  "type": [
-                   "string"
-                  ]
-                 },
-                 "value": {
-                  "type": [
-                   "number"
-                  ]
-                 },
-                 "window": {
-                  "type": [
-                   "object"
-                  ]
-                 }
-                },
-                "required": [
-                 "fn"
-                ],
-                "type": [
-                 "object"
-                ]
-               },
-               "label": {
-                "description": "1-24 characters",
-                "type": "string"
-               },
-               "to": {
-                "description": "A calculation the client runs on live data: fn is a function from tracker_catalog_get, plus only the parameters that function takes. args hold more calculations (five levels at most).",
-                "properties": {
-                 "args": {
-                  "items": {
-                   "type": [
-                    "object"
-                   ]
-                  },
-                  "type": [
-                   "array"
-                  ]
-                 },
-                 "date": {
-                  "type": [
-                   "string"
-                  ]
-                 },
-                 "fn": {
-                  "type": [
-                   "string"
-                  ]
-                 },
-                 "metric": {
-                  "type": [
-                   "string"
-                  ]
-                 },
-                 "per": {
-                  "type": [
-                   "string"
-                  ]
-                 },
-                 "period": {
-                  "type": [
-                   "string"
-                  ]
-                 },
-                 "value": {
-                  "type": [
-                   "number"
-                  ]
-                 },
-                 "window": {
-                  "type": [
-                   "object"
-                  ]
-                 }
-                },
-                "required": [
-                 "fn"
-                ],
-                "type": [
-                 "object"
-                ]
-               }
-              },
-              "required": [
-               "from",
-               "to",
-               "label"
-              ],
-              "type": [
-               "null",
-               "object"
-              ]
-             },
-             "body": {
-              "description": "text: plain words, up to 280 characters",
-              "type": "string"
-             },
-             "bucket": {
-              "description": "series: group values by day, week or month",
-              "type": "string"
-             },
-             "decimals": {
-              "description": "0-3",
-              "type": [
-               "null",
-               "integer"
-              ]
-             },
-             "emphasis": {
-              "description": "hero, normal or compact: how much room the client gives it",
-              "type": "string"
-             },
-             "format": {
-              "description": "number, money, percent, date or days",
-              "type": "string"
-             },
-             "id": {
-              "description": "stable lowercase identifier, unique within the view",
-              "type": "string"
-             },
-             "kind": {
-              "description": "sentence, bar, series, grid, steps, timeline, tasks, events, log, text or link",
-              "type": "string"
-             },
-             "layout": {
-              "description": "grid: week_row or month_grid",
-              "type": "string"
-             },
-             "lines": {
-              "description": "series: up to three horizontal reference lines (a limit, a target)",
-              "items": {
-               "additionalProperties": false,
-               "properties": {
-                "at": {
-                 "description": "where the marker sits: a number for bar and series, a date for timeline",
-                 "properties": {
-                  "args": {
-                   "items": {
-                    "type": [
-                     "object"
-                    ]
-                   },
-                   "type": [
-                    "array"
-                   ]
-                  },
-                  "date": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "fn": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "metric": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "per": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "period": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "value": {
-                   "type": [
-                    "number"
-                   ]
-                  },
-                  "window": {
-                   "type": [
-                    "object"
-                   ]
-                  }
-                 },
-                 "required": [
-                  "fn"
-                 ],
-                 "type": [
-                  "object"
-                 ]
-                },
-                "label": {
-                 "description": "1-24 characters",
-                 "type": "string"
-                }
-               },
-               "required": [
-                "at",
-                "label"
-               ],
-               "type": "object"
-              },
-              "type": [
-               "null",
-               "array"
-              ]
-             },
-             "markers": {
-              "description": "bar: up to three marks on the scale; timeline: 1-4 dated marks",
-              "items": {
-               "additionalProperties": false,
-               "properties": {
-                "at": {
-                 "description": "where the marker sits: a number for bar and series, a date for timeline",
-                 "properties": {
-                  "args": {
-                   "items": {
-                    "type": [
-                     "object"
-                    ]
-                   },
-                   "type": [
-                    "array"
-                   ]
-                  },
-                  "date": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "fn": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "metric": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "per": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "period": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "value": {
-                   "type": [
-                    "number"
-                   ]
-                  },
-                  "window": {
-                   "type": [
-                    "object"
-                   ]
-                  }
-                 },
-                 "required": [
-                  "fn"
-                 ],
-                 "type": [
-                  "object"
-                 ]
-                },
-                "label": {
-                 "description": "1-24 characters",
-                 "type": "string"
-                }
-               },
-               "required": [
-                "at",
-                "label"
-               ],
-               "type": "object"
-              },
-              "type": [
-               "null",
-               "array"
-              ]
-             },
-             "metric": {
-              "description": "series, grid, log: the metric the block draws or records",
-              "type": "string"
-             },
-             "of": {
-              "description": "bar: the full scale (a limit or a target)",
-              "properties": {
-               "args": {
-                "items": {
-                 "type": [
-                  "object"
-                 ]
-                },
-                "type": [
-                 "array"
-                ]
-               },
-               "date": {
-                "type": [
-                 "string"
-                ]
-               },
-               "fn": {
-                "type": [
-                 "string"
-                ]
-               },
-               "metric": {
-                "type": [
-                 "string"
-                ]
-               },
-               "per": {
-                "type": [
-                 "string"
-                ]
-               },
-               "period": {
-                "type": [
-                 "string"
-                ]
-               },
-               "value": {
-                "type": [
-                 "number"
-                ]
-               },
-               "window": {
-                "type": [
-                 "object"
-                ]
-               }
-              },
-              "required": [
-               "fn"
-              ],
-              "type": [
-               "null",
-               "object"
-              ]
-             },
-             "points": {
-              "description": "text: up to five short points, each up to 120 characters",
-              "items": {
-               "type": "string"
-              },
-              "type": [
-               "null",
-               "array"
-              ]
-             },
-             "projection": {
-              "description": "bar: where the value is heading, drawn as a lighter extension",
-              "properties": {
-               "args": {
-                "items": {
-                 "type": [
-                  "object"
-                 ]
-                },
-                "type": [
-                 "array"
-                ]
-               },
-               "date": {
-                "type": [
-                 "string"
-                ]
-               },
-               "fn": {
-                "type": [
-                 "string"
-                ]
-               },
-               "metric": {
-                "type": [
-                 "string"
-                ]
-               },
-               "per": {
-                "type": [
-                 "string"
-                ]
-               },
-               "period": {
-                "type": [
-                 "string"
-                ]
-               },
-               "value": {
-                "type": [
-                 "number"
-                ]
-               },
-               "window": {
-                "type": [
-                 "object"
-                ]
-               }
-              },
-              "required": [
-               "fn"
-              ],
-              "type": [
-               "null",
-               "object"
-              ]
-             },
-             "slots": {
-              "additionalProperties": {
-               "additionalProperties": false,
-               "properties": {
-                "calc": {
-                 "description": "A calculation the client runs on live data: fn is a function from tracker_catalog_get, plus only the parameters that function takes. args hold more calculations (five levels at most).",
-                 "properties": {
-                  "args": {
-                   "items": {
-                    "type": [
-                     "object"
-                    ]
-                   },
-                   "type": [
-                    "array"
-                   ]
-                  },
-                  "date": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "fn": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "metric": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "per": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "period": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "value": {
-                   "type": [
-                    "number"
-                   ]
-                  },
-                  "window": {
-                   "type": [
-                    "object"
-                   ]
-                  }
-                 },
-                 "required": [
-                  "fn"
-                 ],
-                 "type": [
-                  "object"
-                 ]
-                },
-                "decimals": {
-                 "description": "0-3 digits after the point; omitted lets the client choose",
-                 "type": [
-                  "null",
-                  "integer"
-                 ]
-                },
-                "format": {
-                 "description": "number, money, percent, date or days",
-                 "type": "string"
-                },
-                "unit": {
-                 "description": "a unit to print after a number (kg, km), or the currency for money (USD); at most 24 characters",
-                 "type": "string"
-                }
-               },
-               "required": [
-                "calc",
-                "format"
-               ],
-               "type": "object"
-              },
-              "description": "sentence: for each {name}, the calculation that fills it and how to print it",
-              "type": "object"
-             },
-             "style": {
-              "description": "series: line, bars or dots",
-              "type": "string"
-             },
-             "text": {
-              "description": "sentence: the words, with {name} where a number goes, up to 160 characters",
-              "type": "string"
-             },
-             "thresholds": {
-              "description": "steps: 2-8 numbers, smallest first, drawn as a ladder the value climbs",
-              "items": {
-               "type": "number"
-              },
-              "type": [
-               "null",
-               "array"
-              ]
-             },
-             "title": {
-              "description": "optional short heading, up to 80 characters",
-              "type": "string"
-             },
-             "trend_to": {
-              "description": "series: draw the current rate as a dashed line until it reaches this value",
-              "properties": {
-               "args": {
-                "items": {
-                 "type": [
-                  "object"
-                 ]
-                },
-                "type": [
-                 "array"
-                ]
-               },
-               "date": {
-                "type": [
-                 "string"
-                ]
-               },
-               "fn": {
-                "type": [
-                 "string"
-                ]
-               },
-               "metric": {
-                "type": [
-                 "string"
-                ]
-               },
-               "per": {
-                "type": [
-                 "string"
-                ]
-               },
-               "period": {
-                "type": [
-                 "string"
-                ]
-               },
-               "value": {
-                "type": [
-                 "number"
-                ]
-               },
-               "window": {
-                "type": [
-                 "object"
-                ]
-               }
-              },
-              "required": [
-               "fn"
-              ],
-              "type": [
-               "null",
-               "object"
-              ]
-             },
-             "unit": {
-              "description": "a unit or currency to print, up to 24 characters",
-              "type": "string"
-             },
-             "url": {
-              "description": "link: an http or https address to open",
-              "type": "string"
-             },
-             "value": {
-              "description": "bar: how far along; steps with thresholds: the number compared with them",
-              "properties": {
-               "args": {
-                "items": {
-                 "type": [
-                  "object"
-                 ]
-                },
-                "type": [
-                 "array"
-                ]
-               },
-               "date": {
-                "type": [
-                 "string"
-                ]
-               },
-               "fn": {
-                "type": [
-                 "string"
-                ]
-               },
-               "metric": {
-                "type": [
-                 "string"
-                ]
-               },
-               "per": {
-                "type": [
-                 "string"
-                ]
-               },
-               "period": {
-                "type": [
-                 "string"
-                ]
-               },
-               "value": {
-                "type": [
-                 "number"
-                ]
-               },
-               "window": {
-                "type": [
-                 "object"
-                ]
-               }
-              },
-              "required": [
-               "fn"
-              ],
-              "type": [
-               "null",
-               "object"
-              ]
-             },
-             "weeks": {
-              "description": "grid: how many weeks, 1-12",
-              "type": "integer"
-             },
-             "window": {
-              "additionalProperties": false,
-              "description": "series: the part of the data to show",
-              "properties": {
-               "days": {
-                "description": "the last N days, 1-366",
-                "type": "integer"
-               },
-               "period": {
-                "description": "week or month: the current calendar week or month",
-                "type": "string"
-               }
-              },
-              "type": [
-               "null",
-               "object"
-              ]
-             }
-            },
-            "required": [
-             "id",
-             "kind"
-            ],
-            "type": "object"
-           },
-           "type": [
-            "null",
-            "array"
-           ]
-          },
-          "id": {
-           "description": "stable lowercase identifier, unique within the view",
-           "type": "string"
-          },
-          "intro": {
-           "description": "optional one or two plain sentences that say why it matters or how to read it, up to 240 characters; never a figure",
-           "type": "string"
-          },
-          "title": {
-           "description": "what this part of the intention is about, 1-60 characters",
-           "type": "string"
-          }
-         },
-         "required": [
-          "id",
-          "title",
-          "blocks"
-         ],
-         "type": "object"
-        },
-        "type": [
-         "null",
-         "array"
-        ]
-       },
-       "title": {
-        "description": "tab name, 1-24 characters; required when the view has more than one page",
-        "type": "string"
-       }
-      },
-      "required": [
-       "id",
-       "sections"
-      ],
-      "type": "object"
-     },
-     "type": [
-      "null",
-      "array"
-     ]
-    },
-    "subject_id": {
-     "description": "UUID of that record; in a batch it may be a record an earlier step creates",
-     "type": "string"
-    },
-    "subject_kind": {
-     "description": "what the view is of: intention, task or event",
-     "type": "string"
-    }
-   },
-   "required": [
-    "idempotency_key",
-    "subject_kind",
-    "subject_id",
-    "catalog_id",
-    "metrics",
-    "pages"
-   ],
-   "type": "object"
-  },
-  "views_delete": {
-   "additionalProperties": false,
-   "properties": {
-    "expected_version": {
-     "description": "the version you last read; a stale version is rejected",
-     "type": "integer"
-    },
-    "id": {
-     "description": "record UUID",
-     "type": "string"
-    },
-    "idempotency_key": {
-     "description": "1-128 characters, unique per intended write; resend the same key to retry safely",
-     "type": "string"
-    }
-   },
-   "required": [
-    "idempotency_key",
-    "id",
-    "expected_version"
-   ],
-   "type": "object"
-  },
-  "views_get": {
+  "templates_get": {
    "additionalProperties": false,
    "properties": {
     "id": {
-     "description": "record UUID",
+     "description": "one template id; omit to list them all",
      "type": "string"
     }
    },
-   "required": [
-    "id"
-   ],
-   "type": "object"
-  },
-  "views_list": {
-   "additionalProperties": false,
-   "properties": {
-    "catalog_id": {
-     "description": "only the view for this client catalog",
-     "type": "string"
-    },
-    "subject_id": {
-     "type": "string"
-    },
-    "subject_kind": {
-     "description": "intention, task or event",
-     "type": "string"
-    }
-   },
-   "required": [
-    "subject_kind",
-    "subject_id"
-   ],
-   "type": "object"
-  },
-  "views_state": {
-   "additionalProperties": false,
-   "properties": {
-    "catalog_id": {
-     "description": "exact catalog supported by the requesting client",
-     "type": "string"
-    },
-    "subject_id": {
-     "type": "string"
-    },
-    "subject_kind": {
-     "description": "intention, task or event",
-     "type": "string"
-    }
-   },
-   "required": [
-    "subject_kind",
-    "subject_id",
-    "catalog_id"
-   ],
-   "type": "object"
-  },
-  "views_update": {
-   "additionalProperties": false,
-   "properties": {
-    "expected_version": {
-     "description": "the version you last read; a stale version is rejected",
-     "type": "integer"
-    },
-    "id": {
-     "description": "record UUID",
-     "type": "string"
-    },
-    "idempotency_key": {
-     "description": "1-128 characters, unique per intended write; resend the same key to retry safely",
-     "type": "string"
-    },
-    "metrics": {
-     "description": "the whole list, replacing the current one",
-     "items": {
-      "additionalProperties": false,
-      "properties": {
-       "id": {
-        "description": "stable lowercase identifier, 1-64 characters; never change its unit after recording data",
-        "type": "string"
-       },
-       "label": {
-        "description": "human-readable measurement name, 1-80 characters",
-        "type": "string"
-       },
-       "maximum": {
-        "type": [
-         "null",
-         "number"
-        ]
-       },
-       "minimum": {
-        "type": [
-         "null",
-         "number"
-        ]
-       },
-       "source": {
-        "additionalProperties": false,
-        "description": "a data provider's series the values come from, read live. Leave both source and task_id out when the person logs the values by hand",
-        "properties": {
-         "granularity": {
-          "description": "day, week or month: the resolution the client asks the provider for; omitted means day",
-          "type": "string"
-         },
-         "provider": {
-          "description": "the data engine that holds the series, a lowercase identifier such as health",
-          "type": "string"
-         },
-         "series": {
-          "description": "a series that provider lists in its catalog, a lowercase identifier such as body_weight",
-          "type": "string"
-         }
-        },
-        "required": [
-         "provider",
-         "series"
-        ],
-        "type": [
-         "null",
-         "object"
-        ]
-       },
-       "target": {
-        "description": "optional desired value; not a fabricated observation",
-        "type": [
-         "null",
-         "number"
-        ]
-       },
-       "task_id": {
-        "description": "a repeating task of this person whose done occurrences are the values (one per day done); instead of source",
-        "type": "string"
-       },
-       "unit": {
-        "description": "measurement unit, 1-24 characters, e.g. kg, km, books",
-        "type": "string"
-       }
-      },
-      "required": [
-       "id",
-       "label",
-       "unit"
-      ],
-      "type": "object"
-     },
-     "type": [
-      "null",
-      "array"
-     ]
-    },
-    "pages": {
-     "description": "the whole structure, replacing the current one",
-     "items": {
-      "additionalProperties": false,
-      "properties": {
-       "id": {
-        "description": "stable lowercase identifier, unique within the view",
-        "type": "string"
-       },
-       "sections": {
-        "description": "1-6 sections in display order",
-        "items": {
-         "additionalProperties": false,
-         "properties": {
-          "blocks": {
-           "description": "1-8 blocks in display order",
-           "items": {
-            "additionalProperties": false,
-            "properties": {
-             "aggregate": {
-              "description": "series: how a group becomes one value: sum, mean or last",
-              "type": "string"
-             },
-             "band": {
-              "additionalProperties": false,
-              "description": "series: a shaded range (a target zone)",
-              "properties": {
-               "from": {
-                "description": "A calculation the client runs on live data: fn is a function from tracker_catalog_get, plus only the parameters that function takes. args hold more calculations (five levels at most).",
-                "properties": {
-                 "args": {
-                  "items": {
-                   "type": [
-                    "object"
-                   ]
-                  },
-                  "type": [
-                   "array"
-                  ]
-                 },
-                 "date": {
-                  "type": [
-                   "string"
-                  ]
-                 },
-                 "fn": {
-                  "type": [
-                   "string"
-                  ]
-                 },
-                 "metric": {
-                  "type": [
-                   "string"
-                  ]
-                 },
-                 "per": {
-                  "type": [
-                   "string"
-                  ]
-                 },
-                 "period": {
-                  "type": [
-                   "string"
-                  ]
-                 },
-                 "value": {
-                  "type": [
-                   "number"
-                  ]
-                 },
-                 "window": {
-                  "type": [
-                   "object"
-                  ]
-                 }
-                },
-                "required": [
-                 "fn"
-                ],
-                "type": [
-                 "object"
-                ]
-               },
-               "label": {
-                "description": "1-24 characters",
-                "type": "string"
-               },
-               "to": {
-                "description": "A calculation the client runs on live data: fn is a function from tracker_catalog_get, plus only the parameters that function takes. args hold more calculations (five levels at most).",
-                "properties": {
-                 "args": {
-                  "items": {
-                   "type": [
-                    "object"
-                   ]
-                  },
-                  "type": [
-                   "array"
-                  ]
-                 },
-                 "date": {
-                  "type": [
-                   "string"
-                  ]
-                 },
-                 "fn": {
-                  "type": [
-                   "string"
-                  ]
-                 },
-                 "metric": {
-                  "type": [
-                   "string"
-                  ]
-                 },
-                 "per": {
-                  "type": [
-                   "string"
-                  ]
-                 },
-                 "period": {
-                  "type": [
-                   "string"
-                  ]
-                 },
-                 "value": {
-                  "type": [
-                   "number"
-                  ]
-                 },
-                 "window": {
-                  "type": [
-                   "object"
-                  ]
-                 }
-                },
-                "required": [
-                 "fn"
-                ],
-                "type": [
-                 "object"
-                ]
-               }
-              },
-              "required": [
-               "from",
-               "to",
-               "label"
-              ],
-              "type": [
-               "null",
-               "object"
-              ]
-             },
-             "body": {
-              "description": "text: plain words, up to 280 characters",
-              "type": "string"
-             },
-             "bucket": {
-              "description": "series: group values by day, week or month",
-              "type": "string"
-             },
-             "decimals": {
-              "description": "0-3",
-              "type": [
-               "null",
-               "integer"
-              ]
-             },
-             "emphasis": {
-              "description": "hero, normal or compact: how much room the client gives it",
-              "type": "string"
-             },
-             "format": {
-              "description": "number, money, percent, date or days",
-              "type": "string"
-             },
-             "id": {
-              "description": "stable lowercase identifier, unique within the view",
-              "type": "string"
-             },
-             "kind": {
-              "description": "sentence, bar, series, grid, steps, timeline, tasks, events, log, text or link",
-              "type": "string"
-             },
-             "layout": {
-              "description": "grid: week_row or month_grid",
-              "type": "string"
-             },
-             "lines": {
-              "description": "series: up to three horizontal reference lines (a limit, a target)",
-              "items": {
-               "additionalProperties": false,
-               "properties": {
-                "at": {
-                 "description": "where the marker sits: a number for bar and series, a date for timeline",
-                 "properties": {
-                  "args": {
-                   "items": {
-                    "type": [
-                     "object"
-                    ]
-                   },
-                   "type": [
-                    "array"
-                   ]
-                  },
-                  "date": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "fn": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "metric": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "per": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "period": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "value": {
-                   "type": [
-                    "number"
-                   ]
-                  },
-                  "window": {
-                   "type": [
-                    "object"
-                   ]
-                  }
-                 },
-                 "required": [
-                  "fn"
-                 ],
-                 "type": [
-                  "object"
-                 ]
-                },
-                "label": {
-                 "description": "1-24 characters",
-                 "type": "string"
-                }
-               },
-               "required": [
-                "at",
-                "label"
-               ],
-               "type": "object"
-              },
-              "type": [
-               "null",
-               "array"
-              ]
-             },
-             "markers": {
-              "description": "bar: up to three marks on the scale; timeline: 1-4 dated marks",
-              "items": {
-               "additionalProperties": false,
-               "properties": {
-                "at": {
-                 "description": "where the marker sits: a number for bar and series, a date for timeline",
-                 "properties": {
-                  "args": {
-                   "items": {
-                    "type": [
-                     "object"
-                    ]
-                   },
-                   "type": [
-                    "array"
-                   ]
-                  },
-                  "date": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "fn": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "metric": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "per": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "period": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "value": {
-                   "type": [
-                    "number"
-                   ]
-                  },
-                  "window": {
-                   "type": [
-                    "object"
-                   ]
-                  }
-                 },
-                 "required": [
-                  "fn"
-                 ],
-                 "type": [
-                  "object"
-                 ]
-                },
-                "label": {
-                 "description": "1-24 characters",
-                 "type": "string"
-                }
-               },
-               "required": [
-                "at",
-                "label"
-               ],
-               "type": "object"
-              },
-              "type": [
-               "null",
-               "array"
-              ]
-             },
-             "metric": {
-              "description": "series, grid, log: the metric the block draws or records",
-              "type": "string"
-             },
-             "of": {
-              "description": "bar: the full scale (a limit or a target)",
-              "properties": {
-               "args": {
-                "items": {
-                 "type": [
-                  "object"
-                 ]
-                },
-                "type": [
-                 "array"
-                ]
-               },
-               "date": {
-                "type": [
-                 "string"
-                ]
-               },
-               "fn": {
-                "type": [
-                 "string"
-                ]
-               },
-               "metric": {
-                "type": [
-                 "string"
-                ]
-               },
-               "per": {
-                "type": [
-                 "string"
-                ]
-               },
-               "period": {
-                "type": [
-                 "string"
-                ]
-               },
-               "value": {
-                "type": [
-                 "number"
-                ]
-               },
-               "window": {
-                "type": [
-                 "object"
-                ]
-               }
-              },
-              "required": [
-               "fn"
-              ],
-              "type": [
-               "null",
-               "object"
-              ]
-             },
-             "points": {
-              "description": "text: up to five short points, each up to 120 characters",
-              "items": {
-               "type": "string"
-              },
-              "type": [
-               "null",
-               "array"
-              ]
-             },
-             "projection": {
-              "description": "bar: where the value is heading, drawn as a lighter extension",
-              "properties": {
-               "args": {
-                "items": {
-                 "type": [
-                  "object"
-                 ]
-                },
-                "type": [
-                 "array"
-                ]
-               },
-               "date": {
-                "type": [
-                 "string"
-                ]
-               },
-               "fn": {
-                "type": [
-                 "string"
-                ]
-               },
-               "metric": {
-                "type": [
-                 "string"
-                ]
-               },
-               "per": {
-                "type": [
-                 "string"
-                ]
-               },
-               "period": {
-                "type": [
-                 "string"
-                ]
-               },
-               "value": {
-                "type": [
-                 "number"
-                ]
-               },
-               "window": {
-                "type": [
-                 "object"
-                ]
-               }
-              },
-              "required": [
-               "fn"
-              ],
-              "type": [
-               "null",
-               "object"
-              ]
-             },
-             "slots": {
-              "additionalProperties": {
-               "additionalProperties": false,
-               "properties": {
-                "calc": {
-                 "description": "A calculation the client runs on live data: fn is a function from tracker_catalog_get, plus only the parameters that function takes. args hold more calculations (five levels at most).",
-                 "properties": {
-                  "args": {
-                   "items": {
-                    "type": [
-                     "object"
-                    ]
-                   },
-                   "type": [
-                    "array"
-                   ]
-                  },
-                  "date": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "fn": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "metric": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "per": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "period": {
-                   "type": [
-                    "string"
-                   ]
-                  },
-                  "value": {
-                   "type": [
-                    "number"
-                   ]
-                  },
-                  "window": {
-                   "type": [
-                    "object"
-                   ]
-                  }
-                 },
-                 "required": [
-                  "fn"
-                 ],
-                 "type": [
-                  "object"
-                 ]
-                },
-                "decimals": {
-                 "description": "0-3 digits after the point; omitted lets the client choose",
-                 "type": [
-                  "null",
-                  "integer"
-                 ]
-                },
-                "format": {
-                 "description": "number, money, percent, date or days",
-                 "type": "string"
-                },
-                "unit": {
-                 "description": "a unit to print after a number (kg, km), or the currency for money (USD); at most 24 characters",
-                 "type": "string"
-                }
-               },
-               "required": [
-                "calc",
-                "format"
-               ],
-               "type": "object"
-              },
-              "description": "sentence: for each {name}, the calculation that fills it and how to print it",
-              "type": "object"
-             },
-             "style": {
-              "description": "series: line, bars or dots",
-              "type": "string"
-             },
-             "text": {
-              "description": "sentence: the words, with {name} where a number goes, up to 160 characters",
-              "type": "string"
-             },
-             "thresholds": {
-              "description": "steps: 2-8 numbers, smallest first, drawn as a ladder the value climbs",
-              "items": {
-               "type": "number"
-              },
-              "type": [
-               "null",
-               "array"
-              ]
-             },
-             "title": {
-              "description": "optional short heading, up to 80 characters",
-              "type": "string"
-             },
-             "trend_to": {
-              "description": "series: draw the current rate as a dashed line until it reaches this value",
-              "properties": {
-               "args": {
-                "items": {
-                 "type": [
-                  "object"
-                 ]
-                },
-                "type": [
-                 "array"
-                ]
-               },
-               "date": {
-                "type": [
-                 "string"
-                ]
-               },
-               "fn": {
-                "type": [
-                 "string"
-                ]
-               },
-               "metric": {
-                "type": [
-                 "string"
-                ]
-               },
-               "per": {
-                "type": [
-                 "string"
-                ]
-               },
-               "period": {
-                "type": [
-                 "string"
-                ]
-               },
-               "value": {
-                "type": [
-                 "number"
-                ]
-               },
-               "window": {
-                "type": [
-                 "object"
-                ]
-               }
-              },
-              "required": [
-               "fn"
-              ],
-              "type": [
-               "null",
-               "object"
-              ]
-             },
-             "unit": {
-              "description": "a unit or currency to print, up to 24 characters",
-              "type": "string"
-             },
-             "url": {
-              "description": "link: an http or https address to open",
-              "type": "string"
-             },
-             "value": {
-              "description": "bar: how far along; steps with thresholds: the number compared with them",
-              "properties": {
-               "args": {
-                "items": {
-                 "type": [
-                  "object"
-                 ]
-                },
-                "type": [
-                 "array"
-                ]
-               },
-               "date": {
-                "type": [
-                 "string"
-                ]
-               },
-               "fn": {
-                "type": [
-                 "string"
-                ]
-               },
-               "metric": {
-                "type": [
-                 "string"
-                ]
-               },
-               "per": {
-                "type": [
-                 "string"
-                ]
-               },
-               "period": {
-                "type": [
-                 "string"
-                ]
-               },
-               "value": {
-                "type": [
-                 "number"
-                ]
-               },
-               "window": {
-                "type": [
-                 "object"
-                ]
-               }
-              },
-              "required": [
-               "fn"
-              ],
-              "type": [
-               "null",
-               "object"
-              ]
-             },
-             "weeks": {
-              "description": "grid: how many weeks, 1-12",
-              "type": "integer"
-             },
-             "window": {
-              "additionalProperties": false,
-              "description": "series: the part of the data to show",
-              "properties": {
-               "days": {
-                "description": "the last N days, 1-366",
-                "type": "integer"
-               },
-               "period": {
-                "description": "week or month: the current calendar week or month",
-                "type": "string"
-               }
-              },
-              "type": [
-               "null",
-               "object"
-              ]
-             }
-            },
-            "required": [
-             "id",
-             "kind"
-            ],
-            "type": "object"
-           },
-           "type": [
-            "null",
-            "array"
-           ]
-          },
-          "id": {
-           "description": "stable lowercase identifier, unique within the view",
-           "type": "string"
-          },
-          "intro": {
-           "description": "optional one or two plain sentences that say why it matters or how to read it, up to 240 characters; never a figure",
-           "type": "string"
-          },
-          "title": {
-           "description": "what this part of the intention is about, 1-60 characters",
-           "type": "string"
-          }
-         },
-         "required": [
-          "id",
-          "title",
-          "blocks"
-         ],
-         "type": "object"
-        },
-        "type": [
-         "null",
-         "array"
-        ]
-       },
-       "title": {
-        "description": "tab name, 1-24 characters; required when the view has more than one page",
-        "type": "string"
-       }
-      },
-      "required": [
-       "id",
-       "sections"
-      ],
-      "type": "object"
-     },
-     "type": [
-      "null",
-      "array"
-     ]
-    }
-   },
-   "required": [
-    "idempotency_key",
-    "id",
-    "expected_version",
-    "metrics",
-    "pages"
-   ],
-   "type": "object"
-  },
-  "watches_create": {
-   "additionalProperties": false,
-   "properties": {
-    "event_key": {
-     "description": "the event to watch, exactly as the engine that raises it names it",
-     "type": "string"
-    },
-    "expires_at": {
-     "description": "RFC 3339 instant after which the watch stops firing; optional",
-     "type": "string"
-    },
-    "idempotency_key": {
-     "description": "1-128 characters, unique per intended write; resend the same key to retry safely",
-     "type": "string"
-    },
-    "intention_id": {
-     "description": "UUID of the intention this watch serves; optional",
-     "type": "string"
-    },
-    "name": {
-     "description": "short, lowercase letters, digits and dashes, 1-60 characters; arming the same name again revises that watch",
-     "type": "string"
-    },
-    "objective": {
-     "description": "what you should do when you are woken, up to 2000 characters: the event says only what happened",
-     "type": "string"
-    }
-   },
-   "required": [
-    "idempotency_key",
-    "name",
-    "event_key",
-    "objective"
-   ],
-   "type": "object"
-  },
-  "watches_delete": {
-   "additionalProperties": false,
-   "properties": {
-    "expected_version": {
-     "description": "the version you last read; a stale version is rejected",
-     "type": "integer"
-    },
-    "id": {
-     "description": "record UUID",
-     "type": "string"
-    },
-    "idempotency_key": {
-     "description": "1-128 characters, unique per intended write; resend the same key to retry safely",
-     "type": "string"
-    }
-   },
-   "required": [
-    "idempotency_key",
-    "id",
-    "expected_version"
-   ],
-   "type": "object"
-  },
-  "watches_get": {
-   "additionalProperties": false,
-   "properties": {
-    "id": {
-     "description": "record UUID",
-     "type": "string"
-    }
-   },
-   "required": [
-    "id"
-   ],
-   "type": "object"
-  },
-  "watches_list": {
-   "additionalProperties": false,
-   "properties": {
-    "limit": {
-     "description": "1-200, default 50",
-     "type": "integer"
-    },
-    "offset": {
-     "description": "0-1000000, default 0",
-     "type": "integer"
-    },
-    "search": {
-     "description": "literal text to find",
-     "type": "string"
-    },
-    "state": {
-     "description": "active (default), deleted or all",
-     "type": "string"
-    }
-   },
-   "type": "object"
-  },
-  "watches_update": {
-   "additionalProperties": false,
-   "properties": {
-    "event_key": {
-     "description": "the event to watch instead; left out, it stays",
-     "type": "string"
-    },
-    "expected_version": {
-     "description": "the version you last read; a stale version is rejected",
-     "type": "integer"
-    },
-    "expires_at": {
-     "description": "RFC 3339 instant after which the watch stops firing; left out, it stays",
-     "type": "string"
-    },
-    "id": {
-     "description": "record UUID",
-     "type": "string"
-    },
-    "idempotency_key": {
-     "description": "1-128 characters, unique per intended write; resend the same key to retry safely",
-     "type": "string"
-    },
-    "objective": {
-     "description": "what to do when woken, instead; left out, it stays",
-     "type": "string"
-    }
-   },
-   "required": [
-    "idempotency_key",
-    "id",
-    "expected_version"
-   ],
    "type": "object"
   }
  },
- "source": "life-engine 30a7e24"
+ "source": "life-engine 5cf0e35"
 }

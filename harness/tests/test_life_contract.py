@@ -73,10 +73,9 @@ def validate_batch(operations, label):
 
 def test_the_goal_plan_batch_is_one_the_engine_accepts():
     plan = {"goal": {"title": "Run a 10K by March", "notes": "slowly", "ends_on": "2027-03-15"},
-            "tasks": [{"title": "Buy shoes", "at": "2026-11-20T10:00", "minutes": 30, "alert_before_minutes": 15},
-                      {"title": "Long run", "at": "2026-11-22T08:00", "recurrence": {"freq": "weekly", "weekdays": [0]}, "is_priority": True},
-                      {"title": "Stretch"}],
-            "events": [{"title": "Race day", "at": "2027-03-14T08:00", "minutes": 120, "alert_before_minutes": 60}]}
+            "tasks": [{"title": "Buy shoes", "at": "2026-11-20T10:00", "minutes": 30},
+                      {"title": "Long run", "at": "2026-11-22T08:00", "is_priority": True},
+                      {"title": "Stretch"}]}
     assert not goalplan.check(plan, "America/Los_Angeles", datetime(2026, 11, 14, tzinfo=timezone.utc))
     ops, _ = goalplan.build_operations(plan, "America/Los_Angeles", lambda: str(uuid.uuid4()))
     validate_batch(ops, "goal plan")

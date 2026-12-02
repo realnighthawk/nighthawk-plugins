@@ -420,23 +420,23 @@ def _mm(minutes: int) -> str:
 
 
 RULES = {
-    "visa": (30, "10:00", 0, "Apply for the visa for {title}", "The passport and the destination's rules decide this; do it early."),
-    "vaccinations": (30, "10:00", 0, "Check vaccinations for {title}", "Check the destination's requirements and allow time for a course."),
-    "insurance": (14, "10:00", 0, "Arrange travel insurance for {title}", "Check it covers the activities and the dates."),
-    "check_in": (1, None, 0, "Check in for {title}", "Online check-in usually opens 24 hours before departure."),
-    "pack": (1, "18:00", 60, "Pack for {title}", "Use the TREK packing list; leave out what the weather does not need."),
-    "house": (1, "17:00", 0, "Get the house ready before {title}", "Bins, plants, pets, keys, and anything left running."),
-    "currency": (7, "10:00", 0, "Get {currency} and check cards for {title}", "Tell the bank about the dates; carry a small amount of cash."),
-    "roaming": (3, "10:00", 0, "Set up roaming or an eSIM for {title}", "Check the plan and the phone before you go."),
-    "car": (3, "10:00", 0, "Check the rental car and licence for {title}", "Licence, insurance, fuel policy and the pickup time."),
-    "gear": (7, "10:00", 0, "Check gear for {title}", "Everything the activities need, and nothing that will not be used."),
-    "restaurant": (21, "10:00", 0, "Book the restaurants for {title}", "The places that need a reservation, at the times the days allow."),
-    "documents": (2, "18:00", 0, "Copy the passports and bookings for {title}", "One copy offline, one with someone at home."),
+    "visa": (30, "10:00", "Apply for the visa for {title}", "The passport and the destination's rules decide this; do it early."),
+    "vaccinations": (30, "10:00", "Check vaccinations for {title}", "Check the destination's requirements and allow time for a course."),
+    "insurance": (14, "10:00", "Arrange travel insurance for {title}", "Check it covers the activities and the dates."),
+    "check_in": (1, None, "Check in for {title}", "Online check-in usually opens 24 hours before departure."),
+    "pack": (1, "18:00", "Pack for {title}", "Use the TREK packing list; leave out what the weather does not need."),
+    "house": (1, "17:00", "Get the house ready before {title}", "Bins, plants, pets, keys, and anything left running."),
+    "currency": (7, "10:00", "Get {currency} and check cards for {title}", "Tell the bank about the dates; carry a small amount of cash."),
+    "roaming": (3, "10:00", "Set up roaming or an eSIM for {title}", "Check the plan and the phone before you go."),
+    "car": (3, "10:00", "Check the rental car and licence for {title}", "Licence, insurance, fuel policy and the pickup time."),
+    "gear": (7, "10:00", "Check gear for {title}", "Everything the activities need, and nothing that will not be used."),
+    "restaurant": (21, "10:00", "Book the restaurants for {title}", "The places that need a reservation, at the times the days allow."),
+    "documents": (2, "18:00", "Copy the passports and bookings for {title}", "One copy offline, one with someone at home."),
 }
 
 
 def reminders(brief: dict | str, prefs: dict | str | None = None, now: datetime | None = None) -> dict:
-    """Dated Life tasks for the pre-trip actions the brief asks for; the script does the date arithmetic, the model chooses
+    """Dated Life tasks (a deadline or cue, no alert: telling the person is the calendar's job) for the pre-trip actions the brief asks for; the script does the date arithmetic, the model chooses
     which actions apply."""
     brief, prefs = load(brief), load(prefs or {})
     now = now or datetime.now(timezone.utc)
@@ -496,20 +496,19 @@ def reminders(brief: dict | str, prefs: dict | str | None = None, now: datetime 
         if rule not in RULES:
             problems.append(f"brief.rules has unknown {rule!r}; use {', '.join(['passport', *RULES])} or custom")
             continue
-        days, clock, alert, text, notes = RULES[rule]
+        days, clock, text, notes = RULES[rule]
         if rule == "check_in":
             at = departure - timedelta(days=1)
         else:
             hour, minute = (int(x) for x in clock.split(":"))
             at = datetime.combine(departure.date() - timedelta(days=days), time(hour, minute), zone)
-        _add_task(tasks, warnings, now, at, alert, text.format(title=title, currency=currency), notes, home)
+        _add_task(tasks, warnings, now, at, text.format(title=title, currency=currency), notes)
     for i, custom in enumerate(brief.get("custom") or []):
         if not isinstance(custom, dict) or not str(custom.get("title") or "").strip():
             problems.append(f"brief.custom[{i}] needs a title")
             continue
         days = custom.get("days_before", 1)
         clock = custom.get("time", "10:00")
-        alert = custom.get("alert_before_minutes", 0)
         if not isinstance(days, int) or isinstance(days, bool) or days < 0:
             problems.append(f"brief.custom[{i}].days_before must be 0 or more")
             continue
@@ -517,12 +516,9 @@ def reminders(brief: dict | str, prefs: dict | str | None = None, now: datetime 
         if parsed is None:
             problems.append(f"brief.custom[{i}].time must be HH:MM")
             continue
-        if not isinstance(alert, int) or isinstance(alert, bool) or not 0 <= alert <= 10080:
-            problems.append(f"brief.custom[{i}].alert_before_minutes must be 0-10080")
-            continue
         at = datetime.combine(departure.date() - timedelta(days=days), parsed, zone)
-        _add_task(tasks, warnings, now, at, alert, str(custom["title"]).strip(),
-                  str(custom.get("notes") or ""), home)
+        _add_task(tasks, warnings, now, at, str(custom["title"]).strip(),
+                  str(custom.get("notes") or ""))
     if not tasks and not problems:
         warnings.append("no reminders were chosen; add the rules that apply to this trip")
     out = {"ok": not problems, "problems": problems, "warnings": warnings, "goal": goal, "tasks": tasks}
@@ -564,7 +560,7 @@ def _operations(goal: dict, tasks: list[dict], goal_id) -> list[dict]:
     return ops
 
 
-def _add_task(tasks, warnings, now, at, alert, title, notes, zone_name):
+def _add_task(tasks, warnings, now, at, title, notes):
     at_utc = at.astimezone(timezone.utc)
     if now is not None and at_utc < now:
         warnings.append(f"{title!r} was due {at_utc:%Y-%m-%dT%H:%MZ}, already past; not added")
@@ -573,7 +569,5 @@ def _add_task(tasks, warnings, now, at, alert, title, notes, zone_name):
         "title": title,
         "notes": notes,
         "at": at_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "time_zone": zone_name,
-        "alert_before_minutes": alert,
     }
     tasks.append(task)

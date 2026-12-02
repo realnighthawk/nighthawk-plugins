@@ -1,6 +1,6 @@
 """goal_submit.submit(plan): check a goal plan, try it, and create it all or nothing.
 
-`plan` is the plan itself (a dict with goal, tasks, events) or the path of a JSON file holding it. Returns one dict:
+`plan` is the plan itself (a dict with goal and tasks) or the path of a JSON file holding it. Returns one dict:
 {"ok": False, "problems": [...]} with nothing created, or {"ok": True, ...} describing what was made. On success it also writes
 result.json, the receipt the report step reads. Reaches the life engine through the harness (tenant_worker.skill_sdk).
 """
@@ -21,7 +21,7 @@ def submit(plan) -> dict:
         except (OSError, ValueError) as e:
             return fail([f"could not read the plan: {e}"])
     if not isinstance(plan, dict):
-        return fail(["the plan must be a JSON object with goal, tasks, events"])
+        return fail(["the plan must be a JSON object with goal and tasks"])
     try:
         tz_name = call_tool("life", "settings_get", {})["time_zone"]
         problems = goalplan.check(plan, tz_name, datetime.now(timezone.utc))

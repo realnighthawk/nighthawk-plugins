@@ -1,7 +1,7 @@
 ---
 name: fpl-gameweek-planner
 description: Plans a Fantasy Premier League (FPL) gameweek end to end - wildcard drafts, free-hit/bench-boost/triple-captain timing, transfers, starting XI, captain, and how to climb a mini-league. Combines community research (articles, Reddit, podcasts) as hypotheses, full-player statistics as the confidence check, and rivals' real squads as the league overlay, then writes a final draft. Use this whenever the user mentions FPL, fantasy premier league, a gameweek (GW8 etc.), wildcard, captain pick, "who should I transfer", their FPL team id or mini-league id, rank climbing, or wants to continue/redo an earlier FPL plan - even if they don't say "skill".
-tools: fantasy-pl, fpl-intelligence, reddit, exa, life/tracker_catalog_get, life/views_state, life/views_list, life/views_create, life/views_update, life/intentions_list, life/intentions_get, life/intentions_create, life/tasks_list, life/tasks_get, life/tasks_create, life/calendar_events_list, life/calendar_events_get, life/calendar_events_create, life/measurements_record
+tools: fpl, fpl-intelligence, reddit, exa, life
 ---
 
 # FPL gameweek planner
@@ -16,11 +16,11 @@ Principles to keep throughout:
 - Explain verdicts with the number, in plain language; say when something is a judgement call or inside the model's noise.
 - Selection bias: the model-picked squad will always look better than rivals on the same model. Present edges as direction, not forecast.
 - Never claim a chip, price, injury or rule fact you have not checked this session.
-- Do not fetch FPL data by hand: the numbers come from this skill's functions and the `fantasy-pl` tools.
+- Do not fetch FPL data by hand: the numbers come from this skill's functions and the `fpl` tools.
 
 ## 1. Scope: collect the inputs, on your own
 
-Collect the inputs, on your own. Do not run the planner yet (step 2 does), and look things up with the `fantasy-pl` tools if you need one.
+Collect the inputs, on your own. Do not run the planner yet (step 2 does), and look things up with the `fpl` tools if you need one.
 
 The only thing you must ask for is the team id (the number in the URL `fantasy.premierleague.com/entry/<ID>/event/N`), if
 the request does not give it. Everything else: get it, work it out, or choose a default and say so. Ask only if a wrong
@@ -76,7 +76,7 @@ Follow `{baseDir}/references/research.md`. In short: gather consensus on captain
 
 Find them with `discover_tools` when you need one. Their numbers never replace the script's score (see Principles).
 
-- **fantasy-pl** - facts, no scores. Use it to test claims and look things up: `search_fpl_players`, `get_player_information` (history: minutes, form), `analyze_players` (filter the pool on several criteria), `compare_players`, `analyze_player_fixtures`, `analyze_fixtures`, `get_gameweek_status`, `get_blank_gameweeks`, `get_double_gameweeks`, `get_price_changes`, `get_gameweek_live_scores`, `get_dream_team`. Do not use the team/league lookups the script already covers (`get_my_team`, `get_my_current_team`, `get_team`, `get_manager`, `get_manager_info`, `get_league_standings`): `fpl_flow.fetch` reads the same data, and no FPL login is configured for the authenticated ones. Do not call `update_fpl_credentials` or `check_fpl_authentication`.
+- **fpl** - facts, no scores. Use it to test claims and look things up: `search_fpl_players`, `get_player_information` (history: minutes, form), `analyze_players` (filter the pool on several criteria), `compare_players`, `analyze_player_fixtures`, `analyze_fixtures`, `get_gameweek_status`, `get_blank_gameweeks`, `get_double_gameweeks`, `get_price_changes`, `get_gameweek_live_scores`, `get_dream_team`. Do not use the team/league lookups the script already covers (`get_my_team`, `get_my_current_team`, `get_team`, `get_manager`, `get_manager_info`, `get_league_standings`): `fpl_flow.fetch` reads the same data, and no FPL login is configured for the authenticated ones. Do not call `update_fpl_credentials` or `check_fpl_authentication`.
 - **fpl-intelligence** - advice tools, to cross-check the plan, never to overrule it: `chip_strategy` (timing suggestions), `is_hit_worth_it`, `rival_tracker`, `league_analyzer`, `differential_finder`, `price_predictions`, `captain_pick`, `squad_scout`. Its "expected points" fields equal form, so never use them as forecasts. It returns top-N lists only, which is why the full-player screen is done by the script.
 - **reddit** - `browse_subreddit` for r/FantasyPL headlines (research step). Without Reddit credentials it is a headlines-only feed (no search, comments or scores), so treat it as news.
 - **exa** - `web_search_exa` for the research step (articles, press-conference summaries) and `web_fetch_exa` to read one.
@@ -97,7 +97,7 @@ official FPL data, with the picks of the managers just above and below the user.
 gameweek: other managers' picks for the upcoming gameweek are not public before the deadline. Say so whenever you quote
 rival squads.
 
-For each claim, find the player in the script output (or run `evaluate`, or look the player up: fantasy-pl `get_player_information` gives gameweek-by-gameweek minutes and form, `analyze_player_fixtures` the next fixtures) and record a verdict with the number: confirmed / rejected / unclear. A web claim that the stats don't support is rejected, however popular. A strong stats pick the web never mentioned is fine - the web is a shortlist, not a gate.
+For each claim, find the player in the script output (or run `evaluate`, or look the player up: fpl `get_player_information` gives gameweek-by-gameweek minutes and form, `analyze_player_fixtures` the next fixtures) and record a verdict with the number: confirmed / rejected / unclear. A web claim that the stats don't support is rejected, however popular. A strong stats pick the web never mentioned is fine - the web is a shortlist, not a gate.
 
 Save the verdicts, each with its number, to `stats.md` (numbers only: no opinions).
 
@@ -121,7 +121,7 @@ fpl_plan.evaluate(team=<ID>, budget=<APP_BUDGET>, sell="...", squad="<15 names>"
 
 Captain: default to the highest first-gameweek score. Only recommend a differential captain when the expected cost is about a point or less or the user has said they want variance; state the cost.
 
-Chips: read `{baseDir}/references/chips.md`, and check the real schedule with fantasy-pl `get_blank_gameweeks` and `get_double_gameweeks`. The season's chip sets and their expiry are in `boot.json` (`start_event`/`stop_event`): check them, do not recall them.
+Chips: read `{baseDir}/references/chips.md`, and check the real schedule with fpl `get_blank_gameweeks` and `get_double_gameweeks`. The season's chip sets and their expiry are in `boot.json` (`start_event`/`stop_event`): check them, do not recall them.
 
 If the user planned to hold the squad for N weeks (typical after a wildcard), read the per-gameweek columns, not just the first: check for a bad run of fixtures, rotation risk (minutes share), suspension risk (yellows), and whether bench cover is real.
 
