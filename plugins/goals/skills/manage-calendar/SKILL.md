@@ -6,10 +6,10 @@ description: Puts the person's events, reminders and routines in their calendar,
 # Managing the person's calendar
 
 Events, reminders and routines live in the person's own calendar, not in the Life engine. You reach it through whatever calendar
-tools are connected, the way you reach any hub tool: search with `discover_tools` (for example "create calendar event", "list
-calendar events") and call what it returns, using the schema it advertises. Do not assume a product or a tool name.
+tools are connected, the way you reach any connected tool: search your tools for a calendar one (for example "create calendar
+event", "list calendar events") and call what you find, using the schema it advertises. Do not assume a product or a tool name.
 
-**If `discover_tools` finds no calendar tool, there is nothing to do here: say the calendar is not connected and create nothing.**
+**If you find no calendar tool, there is nothing to do here: say the calendar is not connected and create nothing.**
 Do not record it in the Life engine, do not use `schedule` or `notify` to stand in for it, and do not use the browser.
 
 ## What each thing is
