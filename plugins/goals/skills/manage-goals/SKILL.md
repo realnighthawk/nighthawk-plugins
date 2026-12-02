@@ -20,8 +20,7 @@ an artifact: use the `view-builder` skill when it is available; skip it when an 
 ### Work of your own, later or on a repeat
 
 When the person wants something done again or at a time and you must do it ("send me recommendations every week"), wake yourself with
-the `schedule` tool; do not keep it in the engine. The engine holds the person's goals, tasks and calendar, and it refuses an item of
-your own (`subject: "agent"`). `schedule` is the harness's: when the wake fires you read its objective as a message from yourself, in the
+the `schedule` tool; do not keep it in the engine. The engine holds only the person's goals, tasks and calendar. `schedule` is the harness's: when the wake fires you read its objective as a message from yourself, in the
 conversation you set it from, and it is a request like any other. You will have nothing else in front of you then, so write the job itself
 as they would ask for it ("Plan this gameweek for FPL team 2452109 and put the recommendations in the goal 'Weekly FPL'"), name that work
 plainly so it matches the skill that does it, make it stand alone (every id, name and choice from this conversation) and say where the
@@ -50,8 +49,7 @@ gameweek on Tuesdays at 09:00 and post it to your goal").
 
 ## 2. See what exists
 
-Call `life__intentions_list` and `life__tasks_list` together (add `subject: "agent"` when it could be a reminder or goal
-you set for yourself). If a goal they already have looks like this one, ask whether to change that goal (name it) or
+Call `life__intentions_list` and `life__tasks_list` together. If a goal they already have looks like this one, ask whether to change that goal (name it) or
 create a new one, and wait for the answer. If a task they already have serves the new goal, link it with `life__links_set`
 after the setup (the task `serves` the goal, which the engine stores as an intention); a link is a change, not a
 creation.
@@ -93,8 +91,8 @@ Design it:
   only where being told ahead helps.
 - **Repeats.** A habit that serves the goal is a task with `recurrence` (daily, weekly on chosen weekdays, or monthly).
   Keep its alert on the same day as its time.
-- **Your own follow-ups.** A reminder for yourself is a task with `subject: "agent"`, an `at`, `alert_before_minutes: 0`,
-  and the job itself in the title and notes. It wakes this conversation.
+- **Your own follow-ups.** A reminder for yourself is not a task here: use `schedule` (a time) or `watch` (an event), with the
+  job itself as the objective. It wakes this conversation.
 - **Times** are the person's local wall-clock time, `YYYY-MM-DDTHH:MM`, always with an hour and no zone. If they give a
   vague time ("tomorrow", "in the morning") with no hour, ask for the hour rather than guessing.
 
