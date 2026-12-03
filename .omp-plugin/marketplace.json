@@ -8,13 +8,13 @@
   },
   "metadata": {
     "description": "The tenant's connected MCP services and long-term memory for agent harnesses.",
-    "version": "0.20.2",
+    "version": "0.21.0",
     "pluginRoot": "./plugins"
   },
   "plugins": [
     {
       "name": "mission-control",
-      "version": "0.20.2",
+      "version": "0.21.0",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/realnighthawk/nighthawk-plugins.git",
@@ -27,7 +27,7 @@
     },
     {
       "name": "travel",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/realnighthawk/nighthawk-plugins.git",
@@ -40,7 +40,7 @@
     },
     {
       "name": "fpl",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/realnighthawk/nighthawk-plugins.git",
@@ -53,7 +53,7 @@
     },
     {
       "name": "goals",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/realnighthawk/nighthawk-plugins.git",
@@ -61,6 +61,30 @@
         "ref": "v0.7.8"
       },
       "description": "Goals, tasks, events, reminders and artifacts in the Life engine.",
+      "homepage": "https://github.com/realnighthawk/nighthawk-plugins",
+      "repository": "https://github.com/realnighthawk/nighthawk-plugins.git"
+    },
+    {
+      "name": "browser",
+      "version": "0.1.0",
+      "source": "./plugins/browser",
+      "description": "The signed-in workstation browser: logged-in sites, sign-in handoff, and LinkedIn messages.",
+      "homepage": "https://github.com/realnighthawk/nighthawk-plugins",
+      "repository": "https://github.com/realnighthawk/nighthawk-plugins.git"
+    },
+    {
+      "name": "services",
+      "version": "0.1.0",
+      "source": "./plugins/services",
+      "description": "The tenant's connected services, through the Mission Control connection.",
+      "homepage": "https://github.com/realnighthawk/nighthawk-plugins",
+      "repository": "https://github.com/realnighthawk/nighthawk-plugins.git"
+    },
+    {
+      "name": "workspace",
+      "version": "0.1.0",
+      "source": "./plugins/workspace",
+      "description": "The agent's sandbox workspace and authoring Agent Skills.",
       "homepage": "https://github.com/realnighthawk/nighthawk-plugins",
       "repository": "https://github.com/realnighthawk/nighthawk-plugins.git"
     }
