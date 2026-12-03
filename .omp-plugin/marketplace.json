@@ -19,7 +19,7 @@
         "source": "git-subdir",
         "url": "https://github.com/realnighthawk/nighthawk-plugins.git",
         "path": "plugins/mission-control",
-        "ref": "v0.7.8"
+        "ref": "v0.7.9"
       },
       "description": "Mission Control tools and memory for oh-my-pi through one MCP connection.",
       "homepage": "https://github.com/realnighthawk/nighthawk-plugins",
@@ -32,7 +32,7 @@
         "source": "git-subdir",
         "url": "https://github.com/realnighthawk/nighthawk-plugins.git",
         "path": "plugins/travel",
-        "ref": "v0.7.8"
+        "ref": "v0.7.9"
       },
       "description": "Trip planning in TREK with maps research, itinerary checks, budget and packing.",
       "homepage": "https://github.com/realnighthawk/nighthawk-plugins",
@@ -45,7 +45,7 @@
         "source": "git-subdir",
         "url": "https://github.com/realnighthawk/nighthawk-plugins.git",
         "path": "plugins/fpl",
-        "ref": "v0.7.8"
+        "ref": "v0.7.9"
       },
       "description": "Fantasy Premier League gameweek planning: squad, transfers, XI, captain, chips and the league overlay.",
       "homepage": "https://github.com/realnighthawk/nighthawk-plugins",
@@ -58,7 +58,7 @@
         "source": "git-subdir",
         "url": "https://github.com/realnighthawk/nighthawk-plugins.git",
         "path": "plugins/goals",
-        "ref": "v0.7.8"
+        "ref": "v0.7.9"
       },
       "description": "Goals, tasks, events, reminders and artifacts in the Life engine.",
       "homepage": "https://github.com/realnighthawk/nighthawk-plugins",
@@ -67,7 +67,12 @@
     {
       "name": "browser",
       "version": "0.1.0",
-      "source": "./plugins/browser",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/realnighthawk/nighthawk-plugins.git",
+        "path": "plugins/browser",
+        "ref": "v0.7.9"
+      },
       "description": "The signed-in workstation browser: logged-in sites, sign-in handoff, and LinkedIn messages.",
       "homepage": "https://github.com/realnighthawk/nighthawk-plugins",
       "repository": "https://github.com/realnighthawk/nighthawk-plugins.git"
@@ -75,7 +80,12 @@
     {
       "name": "services",
       "version": "0.1.0",
-      "source": "./plugins/services",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/realnighthawk/nighthawk-plugins.git",
+        "path": "plugins/services",
+        "ref": "v0.7.9"
+      },
       "description": "The tenant's connected services, through the Mission Control connection.",
       "homepage": "https://github.com/realnighthawk/nighthawk-plugins",
       "repository": "https://github.com/realnighthawk/nighthawk-plugins.git"
@@ -83,7 +93,12 @@
     {
       "name": "workspace",
       "version": "0.1.0",
-      "source": "./plugins/workspace",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/realnighthawk/nighthawk-plugins.git",
+        "path": "plugins/workspace",
+        "ref": "v0.7.9"
+      },
       "description": "The agent's sandbox workspace and authoring Agent Skills.",
       "homepage": "https://github.com/realnighthawk/nighthawk-plugins",
       "repository": "https://github.com/realnighthawk/nighthawk-plugins.git"
