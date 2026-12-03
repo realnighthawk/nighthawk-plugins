@@ -10,15 +10,14 @@ tools: browser
 Drafting is the default. Sending is an action the person must ask for in this request; a request to "reply", "message",
 "draft" or "go through my inbox" produces drafts, not sends.
 
-The `signed-in-browser` skill owns the browser, page ownership, sign-in, approval and no-credential rules. Load it first
-(`load_skills(["signed-in-browser"])`) and keep every rule in it. If a conversation refuses that long procedure, this is
-work for a task: start one with `skills=["signed-in-browser", "linkedin-messaging"]` and follow this procedure there.
+The `signed-in-browser` skill owns the browser, page ownership, sign-in, approval and no-credential rules. Follow it
+first and keep every rule in it.
 
 ## 1. Open the messaging page
 
-Call `browser.list_pages`. Reuse a page you opened in this conversation, or open your own with
-`browser.new_page` at `https://www.linkedin.com/messaging/`. Keep its `pageId` and pass it to every call. Take a
-`browser.take_snapshot`.
+Call `browser__list_pages`. Reuse a page you opened in this conversation, or open your own with
+`browser__new_page` at `https://www.linkedin.com/messaging/`. Keep its `pageId` and pass it to every call. Take a
+`browser__take_snapshot`.
 
 - A sign-in form, "session expired" or a challenge is a stop: follow `signed-in-browser` step 3, do not try to get past
   it.
@@ -28,7 +27,7 @@ Call `browser.list_pages`. Reuse a page you opened in this conversation, or open
 
 The request names a person, a company or a thread URL.
 
-- A thread URL: `browser.navigate_page` to it on your page.
+- A thread URL: `browser__navigate_page` to it on your page.
 - A name: use the page's conversation search or scan the visible list; click the thread whose title matches the name
   exactly. Confirm from the thread header and the last messages that it is the right person.
 - No match: say which threads you see and ask. Do not guess a recipient. Two threads for the same name: ask which one.
@@ -47,12 +46,12 @@ If the last message is already the text the person wants sent, go to step 5 or 6
 
 ## 4. Draft (the default)
 
-1. Click the message composer at the bottom of the thread, then type the requested text with `browser.type_text`. On the
+1. Click the message composer at the bottom of the thread, then type the requested text with `browser__type_text`. On the
    current LinkedIn web UI the composer is the `contenteditable` element with class `msg-form__contenteditable`; find it
    from the snapshot's `uid` rather than hard-coding one. The selectors and the exact draft/send checks are in
-   `{baseDir}/references/linkedin-ui.md`.
+   `references/linkedin-ui.md` beside this skill.
 2. Take a snapshot and verify the composer shows a character-exact match to what was asked. Fix it or stop; do not report
-   a draft that is not in the box. Do not use `browser.evaluate_script` to read or set the composer.
+   a draft that is not in the box. Do not use `browser__evaluate_script` to read or set the composer.
 3. Do **not** press Enter or the Send button. Leave the text in the composer.
 4. Report: the thread, the exact draft, that it is in the composer and unsent, and the thread URL. The person will review
    and send it.
@@ -65,7 +64,7 @@ If the requested text is long, type it in one pass and verify once; do not retyp
 A request to send must name the message or say "send it" after a draft was shown. One yes covers one send.
 
 1. Type the exact text as in step 4 and verify the composer.
-2. Click Send once, then `browser.wait_for` the new message to appear.
+2. Click Send once, then `browser__wait_for` the new message to appear.
 3. Take a snapshot of the thread again. The exact message must appear as the last outgoing message. If it does, report
    the thread, the exact last message and that it is sent.
 4. If it does not appear, report **unverified**, quote the last visible message and what the page shows. Do not click Send
@@ -95,7 +94,7 @@ The person asks to go through their inbox or recent conversations.
 
 ## 8. Stop cleanly
 
-Close only the page you opened with `browser.close_page`, and only when the task is done; never close the person's last
+Close only the page you opened with `browser__close_page`, and only when the task is done; never close the person's last
 page, and leave the page if they ask. Report the thread URL and the exact last message or draft. Never include cookies,
 tokens or page source in the answer.
 
@@ -105,6 +104,6 @@ tokens or page source in the answer.
   `signed-in-browser`; do not retry.
 - `approval_required`: the person approves it on the browser's dashboard; say so and wait.
 - The composer or Send button is not where the reference says: take a new snapshot and tell the person what the page
-  shows. Do not use `browser.evaluate_script` to read or set the composer.
+  shows. Do not use `browser__evaluate_script` to read or set the composer.
 - A message was sent but you cannot verify it: say **unverified**, quote the last visible message, and let the person
   check. Never claim a send you did not see.

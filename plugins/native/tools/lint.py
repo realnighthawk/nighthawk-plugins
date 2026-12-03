@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Lint every skill directory: the contract that keeps a skill from disrupting a turn.
+"""Lint every harness skill directory — the skills under plugins/*/skills that carry the harness fields
+(`preload:`, `tools:` or `always:`), the ones the native image installs.
 
 A skill is pinned text, bound tools, and a script the model runs. Each of those can hurt a session, so the checks here
 are about blast radius as much as syntax: a description with no trigger cannot be selected reliably, a large preload
 crowds out discovery, a huge body spends context on every matching turn, a broken include or path removes the skill at
 load, and a secret would ship to every tenant. Semantic breadth and collisions are not lintable; the authoring skill's
 live selection check covers those. Exits non-zero with every problem listed.
+
+The shared skill files are read by both the native harness and the client plugins, so the script checks allow the
+client-plugin shape (argparse, a `__main__` block, urllib): the native executor's sandbox is the boundary, and its
+network calls go through `tenant_worker.skill_sdk` when the harness runs it.
 """
 
 import py_compile
@@ -13,7 +18,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent / "skills"
+ROOT = Path(__file__).resolve().parents[2]   # the repository's plugins/ directory
 NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 INCLUDE = re.compile(r"\{\{include\s+([^}\s]+)\s*\}\}")
 REF = re.compile(r"\{baseDir\}/([A-Za-z0-9_./-]+)")
@@ -21,8 +26,6 @@ TOKEN = re.compile(r"^[A-Za-z0-9_.-]+$")
 
 # Exactly the fields skill_hub reads. A typo here is otherwise silent: the skill still loads, with the setting missing.
 ALLOWED_FIELDS = {"name", "description", "preload", "tools", "always"}
-# The harness-neutral edition carries only what every client understands; the hub fields are the harness adapter's.
-GENERIC_FIELDS = {"name", "description"}
 
 # Budgets, measured against the skills as they are: the largest body is ~12.4k, the largest expanded body ~16.7k, the
 # standing guide ~2.1k. A skill is pinned into a turn; these are ceilings, not targets.
@@ -41,11 +44,12 @@ SECRET_PATTERNS = [
     re.compile(r"\b(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16})\b"),
     re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
 ]
-# A script runs in the executor: no processes, sockets or environment, and it is called, not started. These were the old CLI shape.
+# The one shape that stays out of a shared script: it may not open a process or a socket of its own. Network reads go
+# through urllib (the client edition) or tenant_worker.skill_sdk (the harness edition).
 SCRIPT_BANNED = [re.compile(p, re.M) for p in (
-    r"^\s*(import|from)\s+(subprocess|socket|argparse|requests|urllib\.request|urllib3|http\.client)\b",
-    r"^if __name__ == [\"']__main__[\"']",
-    r"\bsys\.(argv|exit)\b", r"\bos\.environ\b",
+    r"^\s*(import|from)\s+(subprocess|requests|urllib3|http\.client)\b",
+    r"^\s*import\s+socket\b",
+    r"^\s*from\s+socket\s+import\b",
 )]
 MODULE_SYNTAX = re.compile(r"^\s*(import\s[^;]*\sfrom\s|import\s*['\"{]|export\s)", re.M)
 TEXT_SUFFIXES = {".md", ".py", ".json", ".txt", ".yaml", ".yml", ".sh", ".js", ".ts", ".html", ".css"}
@@ -205,12 +209,18 @@ def lint(skill: Path, md_name: str = "SKILL.md", allowed_fields: set[str] | None
     return problems
 
 
+def _is_harness(skill: Path) -> bool:
+    """A skill the native image installs: one whose frontmatter carries a harness field."""
+    parsed = _frontmatter(skill / "SKILL.md")
+    return parsed is not None and bool(set(parsed[0]) & {"preload", "tools", "always"})
+
+
 def main() -> int:
     problems: list[str] = []
-    for skill in sorted(skill for skill in ROOT.iterdir() if skill.is_dir()):
-        problems += lint(skill)
-        if (skill / "SKILL.generic.md").is_file():
-            problems += lint(skill, "SKILL.generic.md", GENERIC_FIELDS, full=False)
+    for skills_dir in sorted(p for p in ROOT.glob("*/skills") if p.is_dir()):
+        for skill in sorted(p for p in skills_dir.iterdir() if p.is_dir() and (p / "SKILL.md").is_file()):
+            if _is_harness(skill):
+                problems += lint(skill)
     print("\n".join(problems) or "skills ok")
     return 1 if problems else 0
 

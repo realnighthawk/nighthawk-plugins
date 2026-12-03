@@ -1,12 +1,12 @@
 name: Harness skills image
 
-# Builds the native harness's skills image (plugins/native/) and pushes it to ghcr.io/realnighthawk/harness-skills. The
-# agent-harness tenant chart pins a published sha-… tag in skills.image. The image is what the tenant worker's skills
-# init container copies from; the portable editions for plugins live in plugins/*/skills and are not part of this image.
+# Builds the native harness's skills image from the same skill files the client plugins ship (plugins/*/skills) and
+# pushes it to ghcr.io/realnighthawk/harness-skills. The agent-harness tenant chart pins a published sha-… tag in
+# skills.image. The build context is the repository root so the Dockerfile can gather every plugin's skills.
 on:
   push:
     branches: [main]
-    paths: ["plugins/native/**"]
+    paths: ["plugins/**/skills/**", "plugins/native/**"]
   workflow_dispatch:
 
 permissions:
@@ -55,7 +55,8 @@ jobs:
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
-          context: ./plugins/native
+          context: .
+          file: plugins/native/Dockerfile
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

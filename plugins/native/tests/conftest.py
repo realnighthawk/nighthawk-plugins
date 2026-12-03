@@ -3,7 +3,7 @@ import types
 from pathlib import Path
 
 # A skill's scripts import their siblings by name, as they do when the harness puts their directory on the module path.
-for scripts in Path(__file__).resolve().parent.parent.glob("skills/*/scripts"):
+for scripts in Path(__file__).resolve().parents[2].glob("*/skills/*/scripts"):
     sys.path.insert(0, str(scripts))
 
 

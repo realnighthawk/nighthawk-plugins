@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+PLUGINS = ROOT.parent
 
 
 def test_lint_accepts_the_skills_as_they_are():
@@ -81,22 +82,6 @@ def test_lint_rejects_an_xml_tag_in_a_description(broken):
     assert any("XML tags" in p for p in lint.lint(d))
 
 
-def test_lint_accepts_a_generic_edition_with_only_the_common_fields(broken):
-    lint, root = broken
-    d = _skill(root, "demo", "", {})
-    (d / "SKILL.generic.md").write_text("---\nname: demo\ndescription: Use when testing this skill.\n---\nbody\n")
-    assert lint.lint(d, "SKILL.generic.md", lint.GENERIC_FIELDS, full=False) == []
-
-
-def test_lint_rejects_a_harness_field_in_the_generic_edition(broken):
-    lint, root = broken
-    d = _skill(root, "demo", "", {})
-    (d / "SKILL.generic.md").write_text(
-        "---\nname: demo\ndescription: Use when testing.\npreload: life/goals_list\n---\nbody\n"
-    )
-    assert any("unknown frontmatter" in p for p in lint.lint(d, "SKILL.generic.md", lint.GENERIC_FIELDS, full=False))
-
-
 def test_lint_rejects_a_description_that_never_says_when(broken):
     lint, root = broken
     d = _skill(root, "demo", "", {})
@@ -157,8 +142,11 @@ def test_the_routing_corpus_covers_every_routable_skill():
     cases = data["cases"]
     assert all(set(c) == {"request", "expect"} and c["request"].strip() for c in cases)
     routable = set()
-    for path in (ROOT / "skills").glob("*/SKILL.md"):
+    for path in PLUGINS.glob("*/skills/*/SKILL.md"):
         front = path.read_text().split("---", 2)[1]
+        fields = {line.split(":", 1)[0].strip() for line in front.splitlines() if ":" in line}
+        if not fields & {"preload", "tools", "always"}:
+            continue   # a client-plugin-only skill; the native image never installs it
         if not any(line.strip() == "always: true" for line in front.splitlines()):
             routable.add(path.parent.name)
     expected = {c["expect"] for c in cases if c["expect"]}
@@ -171,7 +159,7 @@ def test_the_routing_corpus_covers_every_routable_skill():
 
 def test_view_builder_stays_loadable_in_a_conversation():
     """load_skills refuses a skill over 4,000 chars in a conversation; view-builder is loaded that way after a result."""
-    body = (ROOT / "skills" / "view-builder" / "SKILL.md").read_text().split("---", 2)[2]
+    body = (PLUGINS / "goals" / "skills" / "view-builder" / "SKILL.md").read_text().split("---", 2)[2]
     assert len(body) <= 4000
 
 

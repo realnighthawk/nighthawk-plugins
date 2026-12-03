@@ -17,7 +17,7 @@ import goalplan
 import travelplan
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILLS = ROOT / "skills"
+PLUGINS = ROOT.parent
 CONTRACT = json.loads((ROOT / "tests" / "contracts" / "life-operations.json").read_text())
 OPERATIONS = CONTRACT["operations"]
 # Names the engine used to have. A skill that still says one of these is out of date, even if the word looks harmless.
@@ -29,10 +29,16 @@ SUFFIXES = {name.rsplit("_", 1)[1] for name in OPERATIONS} | {"create", "list", 
 TOKEN = re.compile(r"\b(?:" + "|".join(sorted(PREFIXES, key=len, reverse=True)) + r")_(?:" + "|".join(sorted(SUFFIXES, key=len, reverse=True)) + r")\b")
 
 
+def harness_skills():
+    """The skills the native image installs: the ones whose frontmatter carries a harness field."""
+    for path in sorted(PLUGINS.glob("*/skills/*/SKILL.md")):
+        front = path.read_text().split("---", 2)[1]
+        if any(key in front for key in ("preload:", "tools:", "always:")):
+            yield path
+
+
 def skill_texts():
-    for path in sorted(SKILLS.rglob("*.md")):
-        if "references" in path.parts or "assets" in path.parts:   # background reading, not instructions that name tools
-            continue
+    for path in harness_skills():
         yield path, path.read_text()
 
 
@@ -44,7 +50,7 @@ def test_the_snapshot_is_the_engines_and_not_empty():
     assert len(OPERATIONS) > 50 and "intentions_create" in OPERATIONS and "goals_create" not in OPERATIONS, CONTRACT["source"]
 
 
-@pytest.mark.parametrize("path", sorted(SKILLS.glob("*/SKILL.md")), ids=lambda p: p.parent.name)
+@pytest.mark.parametrize("path", list(harness_skills()), ids=lambda p: p.parent.name)
 def test_every_life_tool_a_skill_binds_exists(path):
     front = path.read_text().split("---")[1]
     bound = set()
@@ -59,7 +65,7 @@ def test_no_skill_text_names_a_life_tool_the_engine_does_not_have():
     for path, text in skill_texts():
         bad = {n for n in life_tool_names(text) if n not in OPERATIONS}
         if bad:
-            stale[str(path.relative_to(SKILLS))] = sorted(bad)
+            stale[str(path.relative_to(PLUGINS))] = sorted(bad)
     assert not stale, stale
 
 

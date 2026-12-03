@@ -12,7 +12,7 @@ set for yourself to do work later. Its tools are connected to you like any other
 When a request involves something to track, repeat, schedule or watch, think about whether the engine is the right place for
 it, and use it when it is: that is what it is for. You decide. A passing remark needs nothing recorded. Setting up, changing and
 finishing goals, tasks and events is the skill `manage-goals`. A new goal, task or event, or a result the person will want to
-see again, should get a view associated with it: load the view-building procedure with `load_skills(["view-builder"])` and
+see again, should get a view associated with it: follow the `view-builder` skill and
 follow it; skip it when a view would add nothing.
 
 ## Work of your own, later or on a repeat

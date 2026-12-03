@@ -1,15 +1,17 @@
 ---
 name: manage-calendar
 description: Puts the person's events, reminders and routines in their calendar, and changes or removes them there: "remind me to call Sam at 5", "dentist Thursday at 3", "every Monday at 9 send the report", "move the flight to Friday", "cancel the standup", "what is on tomorrow". Use for anything that happens at a time, repeats on a schedule, or should tell the person ahead of time. Not for a goal's tasks (manage-goals), and not for something you must do yourself later (the schedule and watch tools).
+preload: life/settings_get
+tools: life/settings_get, google-calendar, notion
 ---
 
 # Managing the person's calendar
 
 Events, reminders and routines live in the person's own calendar, not in the Life engine. You reach it through whatever calendar
-tools are connected, the way you reach any hub tool: search with `discover_tools` (for example "create calendar event", "list
+tools are connected, the way you reach any hub tool: search with the tool discovery your client provides (for example "create calendar event", "list
 calendar events") and call what it returns, using the schema it advertises. Do not assume a product or a tool name.
 
-**If `discover_tools` finds no calendar tool, there is nothing to do here: say the calendar is not connected and create nothing.**
+**If the search finds no calendar tool, there is nothing to do here: say the calendar is not connected and create nothing.**
 Do not record it in the Life engine, do not use `schedule` or `notify` to stand in for it, and do not use the browser.
 
 ## What each thing is

@@ -1,6 +1,7 @@
 ---
 name: fpl-gameweek-planner
 description: Plans a Fantasy Premier League (FPL) gameweek end to end - wildcard drafts, free-hit/bench-boost/triple-captain timing, transfers, starting XI, captain, and how to climb a mini-league. Combines community research (articles, Reddit, podcasts) as hypotheses, full-player statistics as the confidence check, and rivals' real squads as the league overlay, then writes a final draft. Use this whenever the user mentions FPL, fantasy premier league, a gameweek (GW8 etc.), wildcard, captain pick, "who should I transfer", their FPL team id or mini-league id, rank climbing, or wants to continue/redo an earlier FPL plan - even if they don't say "skill".
+tools: fpl, fpl-intelligence, reddit, exa, life
 ---
 
 # FPL gameweek planner
@@ -11,6 +12,8 @@ working directory; each step leaves a file the next reads. The deterministic hal
 ```bash
 python3 scripts/fpl_flow.py <command> ...
 ```
+
+With a code tool instead of a shell, import `fpl_flow` and call `fpl_flow.main([...])` with the same arguments.
 
 It fetches and scores from the public FPL API and keeps its data under `~/.fpl-planner` (override with `FPL_DATA_DIR`).
 Call the FPL tools directly when they are connected: `fpl__*` for facts and `fpl-intelligence__*` for advice, using the schemas
@@ -79,7 +82,7 @@ buys/sells, wildcard drafts and chip timing from articles (`exa__web_search_exa`
 `reddit__browse_subreddit`, podcast/YouTube titles, and `fpl` facts. Output a table of **claims to
 test** (player/idea, source, direction) to `research.md`. Do not decide anything here.
 
-When a research tool is missing, blocked, or weaker than the site itself, use oh-my-pi's built-in browser when it is
+When a research tool is missing, blocked, or weaker than the site itself, use the `signed-in-browser` skill when it is
 available: the FPL site, the subreddit, an article that returns 403, a video's transcript page. It is read-only unless
 the person asked for that exact action; never post, reply, follow or transfer from it.
 

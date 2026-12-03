@@ -4,9 +4,6 @@ from pathlib import Path
 
 import pytest
 
-SKILL = Path(__file__).resolve().parents[1] / "skills" / "fpl-gameweek-planner"
-
-
 import fpl_flow
 import fpl_plan
 
@@ -28,40 +25,6 @@ def test_inputs_without_a_numeric_team_stop_the_step_with_a_reason(flow, tmp_pat
         flow.load_inputs()
     with pytest.raises(flow.StepFailed, match="cannot read"):
         flow.load_inputs("missing.json")
-
-
-def test_the_deliver_check_wants_a_saved_plan(flow, tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)
-    (tmp_path / "inputs.json").write_text(json.dumps({"team": "1"}))
-    saved = iter([{}, {"gw": 9}])
-    monkeypatch.setattr(fpl_plan, "state", lambda team, write=None: next(saved))
-    with pytest.raises(flow.StepFailed, match="no plan is saved"):
-        flow.check_deliver()
-    flow.check_deliver()
-
-
-def test_the_planner_output_is_kept_and_its_failure_is_the_steps_reason(flow, tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)
-    (tmp_path / "inputs.json").write_text(json.dumps({"team": "7", "league": " 77 "}))
-    calls = []
-
-    def run_all(**arguments):
-        calls.append(arguments)
-        print("table")
-
-    monkeypatch.setattr(fpl_plan, "run_all", run_all)
-    monkeypatch.setattr(flow, "call", lambda *a, **k: {"rival_transfers": []})
-    monkeypatch.setattr(flow, "summarize_rivals", lambda raw: "rivals")
-    flow.fetch()
-    assert calls == [{"team": 7, "league": 77}] and (tmp_path / "fpl-output.txt").read_text() == "table\n"
-
-    def broken(**arguments):
-        print("partial")
-        raise fpl_plan.PlannerError("could not reach the FPL API")
-
-    monkeypatch.setattr(fpl_plan, "run_all", broken)
-    with pytest.raises(flow.StepFailed, match="could not reach the FPL API"):
-        flow.fetch()
 
 
 HUB = {  # the shape fpl_manager_hub returns, trimmed

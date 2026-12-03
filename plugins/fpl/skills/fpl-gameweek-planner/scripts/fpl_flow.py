@@ -21,7 +21,6 @@ import contextlib
 import io
 import json
 import sys
-import urllib.request
 from pathlib import Path
 
 import fpl_plan
@@ -43,9 +42,7 @@ def unwrap(value):
 
 
 def api_get(path: str):
-    request = urllib.request.Request(f"{API}/{path}", headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        data = json.load(response)
+    data = fpl_plan.http_get_json(f"{API}/{path}", {"User-Agent": "Mozilla/5.0"})
     if data is None:
         raise OSError(f"{path}: not available")
     return data

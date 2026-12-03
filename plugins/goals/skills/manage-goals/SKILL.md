@@ -1,6 +1,8 @@
 ---
 name: manage-goals
 description: Sets up and manages the person's goals, habits and tasks: starting a goal such as "run a 10K by March", "lose 5 kg", "learn Spanish", "save for a deposit" or "organise the move" together with the tasks that serve it, or adding a single task; editing, completing, archiving, restoring or undoing what exists; recording a measurement or progress. Use when the person says something they want to achieve, a project or habit to start, or asks to change, complete or measure something already set up.
+preload: life/intentions_list, life/tasks_list
+tools: life, finance/series_catalog, finance/series_get
 ---
 
 # Managing goals
@@ -95,7 +97,8 @@ Design it:
 ### 3c. Check and apply
 
 1. Read the person's zone with `life__settings_get` → `time_zone`.
-2. Run `python3 scripts/goalplan.py check plan.json --tz <zone>`. Fix every problem it prints and run it again. It
+2. Run `python3 scripts/goalplan.py check plan.json --tz <zone>` (with a code tool instead of a shell, import `goalplan` and
+   call `goalplan.main(["check", "plan.json", "--tz", zone])`). Fix every problem it prints and run it again. It
    prints `{"ok": true, "problems": []}` when the plan is fit to try.
 3. Run `python3 scripts/goalplan.py build plan.json --tz <zone>`. It prints `goal_id`, `idempotency_key`, `operations`
    and a `summary` of what will be created.

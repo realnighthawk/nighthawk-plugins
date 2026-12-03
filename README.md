@@ -44,15 +44,14 @@ from Mission Control. Managed sandboxes must allow HTTPS egress to `trek.nightha
 
 ### Native harness skills
 
-The native agent harness (the tenant worker) runs its own edition of the skills, kept in the same tree as the client
-plugins: `plugins/native/skills/<name>/SKILL.md` carries the harness's `preload:`/`tools:` frontmatter and its procedure
-uses the harness's meta-tools. That tree is built into the image `ghcr.io/realnighthawk/harness-skills` and pinned by the
-agent-harness tenant chart's `skills.image`. It also holds the skills that exist only for the harness (`life-engine`,
-`signed-in-browser`, `linkedin-messaging`).
+The native agent harness (the tenant worker) reads the same skill files as the client plugins. A skill under
+`plugins/*/skills` with a harness field in its frontmatter (`preload:`, `tools:` or `always:`) is installed into the
+image `ghcr.io/realnighthawk/harness-skills`, pinned by the agent-harness tenant chart's `skills.image`. There is no
+second edition: a procedure change lands once, and `make -C plugins/native check` is the harness side's contract.
+The harness-only skills live beside the others: `plugins/goals/skills/life-engine`,
+`plugins/mission-control/skills/signed-in-browser` and `plugins/mission-control/skills/linkedin-messaging`.
 
-The portable editions in `plugins/*/skills` and the harness editions in `plugins/native/skills` are two adapters for the
-same procedures. A change to what a skill does belongs in both; `make -C plugins/native check` is the harness side's
-contract.
+`plugins/native/` holds the image Dockerfile, the lint and the tests, not a copy of the skills.
 
 ## Repository layout
 
@@ -60,7 +59,7 @@ contract.
 plugins/mission-control/  Mission Control manifests, shared and direct MCP configs, skills, hooks, commands, agents
 plugins/{travel,fpl,goals}/  optional skill plugins, installed per agent
 plugins/<client>/         the memory-only client plugins
-plugins/native/           the native harness's skills (the ghcr.io/realnighthawk/harness-skills image)
+plugins/native/           the native image build and its skill contract (the ghcr.io/realnighthawk/harness-skills image)
 packages/mission-control/ npm installer: `npx @nighthawklabs/mission-control` sets up mc and the plugin in Claude Code and oh-my-pi
 shared/                   the memory protocol, rendered into each client
 scripts/sync-shared.py    regenerate the client memory text and verify identity/endpoints

@@ -19,12 +19,19 @@ from collections import defaultdict
 from pathlib import Path
 from types import SimpleNamespace
 
+try:   # the native harness runs skill scripts in a sandbox with no network; the worker proxies the GET
+    from tenant_worker.skill_sdk import data_dir as _skill_data_dir, http_get_json as _skill_http_get_json
+except ImportError:   # the client-plugin edition runs the script itself
+    _skill_data_dir = _skill_http_get_json = None
+
 API = "https://fantasy.premierleague.com/api"
-HOME = os.environ.get("FPL_DATA_DIR") or str(Path.home() / ".fpl-planner")
+HOME = (_skill_data_dir() if _skill_data_dir else None) or os.environ.get("FPL_DATA_DIR") or str(Path.home() / ".fpl-planner")
 
 
 def http_get_json(url: str, headers: dict | None = None):
-    """GET and decode JSON. Raises OSError on a network or HTTP error."""
+    """GET and decode JSON. Raises OSError on a network or HTTP error. Through the harness's worker when it runs the script."""
+    if _skill_http_get_json is not None:
+        return _skill_http_get_json(url)
     request = urllib.request.Request(url, headers=headers or {})
     with urllib.request.urlopen(request, timeout=30) as response:
         return json.load(response)

@@ -111,7 +111,7 @@ def build_operations(plan: dict, tz_name: str, new_id) -> tuple[list[dict], str]
         item = {"id": new_id(), "title": t["title"].strip(), "notes": t.get("notes"), "minutes": t.get("minutes"),
                 "is_priority": t.get("is_priority") or None}
         if t.get("at"):
-            item.update(at=_utc(t["at"], tz), time_zone=tz_name)
+            item.update(at=_utc(t["at"], tz))
         ops.append({"operation": "tasks_create", "input": _drop_empty(item)})
         serving.append(("task", item["id"]))
     for kind, item_id in serving:
