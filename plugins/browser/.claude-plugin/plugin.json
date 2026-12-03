@@ -1,0 +1,10 @@
+{
+  "name": "browser",
+  "version": "0.1.0",
+  "description": "Work in the person's signed-in workstation browser: read logged-in sites, hand a sign-in to the person, and draft or send LinkedIn messages. Uses the workstation browser connection.",
+  "author": {
+    "name": "Nighthawk Labs"
+  },
+  "license": "MIT",
+  "privacyPolicyUrl": "https://mission-control.nighthawklabs.org/privacy"
+}

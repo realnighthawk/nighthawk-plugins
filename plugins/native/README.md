@@ -7,8 +7,8 @@ harness side's build and contract: the Dockerfile that gathers those files into 
 
 There is no second edition. A skill edit lands once, in its plugin directory, and the client plugins and the native
 image read the same `SKILL.md`. The harness-only skills live beside the others:
-`plugins/goals/skills/life-engine`, `plugins/mission-control/skills/signed-in-browser` and
-`plugins/mission-control/skills/linkedin-messaging`.
+`plugins/goals/skills/life-engine`, `plugins/browser/skills/signed-in-browser` and
+`plugins/browser/skills/linkedin-messaging`.
 
 ```
 plugins/native/

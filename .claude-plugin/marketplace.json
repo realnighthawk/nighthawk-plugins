@@ -38,6 +38,14 @@
       "description": "Goals, tasks, events, reminders and artifacts in the Life engine.",
       "homepage": "https://github.com/realnighthawk/nighthawk-plugins",
       "repository": "https://github.com/realnighthawk/nighthawk-plugins.git"
+    },
+    {
+      "name": "browser",
+      "version": "0.1.0",
+      "source": "./plugins/browser",
+      "description": "The signed-in workstation browser: logged-in sites, sign-in handoff, and LinkedIn messages.",
+      "homepage": "https://github.com/realnighthawk/nighthawk-plugins",
+      "repository": "https://github.com/realnighthawk/nighthawk-plugins.git"
     }
   ]
 }

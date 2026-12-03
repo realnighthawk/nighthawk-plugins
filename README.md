@@ -49,7 +49,7 @@ The native agent harness (the tenant worker) reads the same skill files as the c
 image `ghcr.io/realnighthawk/harness-skills`, pinned by the agent-harness tenant chart's `skills.image`. There is no
 second edition: a procedure change lands once, and `make -C plugins/native check` is the harness side's contract.
 The harness-only skills live beside the others: `plugins/goals/skills/life-engine`,
-`plugins/mission-control/skills/signed-in-browser` and `plugins/mission-control/skills/linkedin-messaging`.
+`plugins/browser/skills/signed-in-browser` and `plugins/browser/skills/linkedin-messaging`.
 
 `plugins/native/` holds the image Dockerfile, the lint and the tests, not a copy of the skills.
 
@@ -57,7 +57,7 @@ The harness-only skills live beside the others: `plugins/goals/skills/life-engin
 
 ```
 plugins/mission-control/  Mission Control manifests, shared and direct MCP configs, skills, hooks, commands, agents
-plugins/{travel,fpl,goals}/  optional skill plugins, installed per agent
+plugins/{travel,fpl,goals,browser}/  domain skill plugins, installed per agent
 plugins/<client>/         the memory-only client plugins
 plugins/native/           the native image build and its skill contract (the ghcr.io/realnighthawk/harness-skills image)
 packages/mission-control/ npm installer: `npx @nighthawklabs/mission-control` sets up mc and the plugin in Claude Code and oh-my-pi

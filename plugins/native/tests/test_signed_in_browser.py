@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILL = ROOT.parent / "mission-control" / "skills" / "signed-in-browser"
+SKILL = ROOT.parent / "browser" / "skills" / "signed-in-browser"
 CONTRACT = json.loads((ROOT / "tests" / "contracts" / "browser-tools.json").read_text())
 TOOLS = set(CONTRACT["tools"])
 TOOL = re.compile(r"\bbrowser__([a-z_]+)\b")
