@@ -1,7 +1,7 @@
 {
   "name": "mission-control",
   "version": "0.20.2",
-  "description": "Agent Harness: the tenant's connected services through one MCP connection, the workspace and skill-authoring Agent Skills, and long-term memory and the workstation browser through `mc`.",
+  "description": "Agent Harness: the tenant's connected services through one MCP connection, and long-term memory and the workstation browser through `mc`.",
   "author": {
     "name": "Nighthawk Labs"
   },

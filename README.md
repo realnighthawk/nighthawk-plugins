@@ -57,7 +57,7 @@ The harness-only skills live beside the others: `plugins/goals/skills/life-engin
 
 ```
 plugins/mission-control/  Mission Control manifests, shared and direct MCP configs, skills, hooks, commands, agents
-plugins/{travel,fpl,goals,browser}/  domain skill plugins, installed per agent
+plugins/{services,workspace,goals,travel,fpl,browser}/  domain skill plugins (services and workspace are on every agent)
 plugins/<client>/         the memory-only client plugins
 plugins/native/           the native image build and its skill contract (the ghcr.io/realnighthawk/harness-skills image)
 packages/mission-control/ npm installer: `npx @nighthawklabs/mission-control` sets up mc and the plugin in Claude Code and oh-my-pi

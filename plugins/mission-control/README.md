@@ -1,12 +1,11 @@
 # Mission Control plugin
 
-One plugin for Claude Code and oh-my-pi. It registers one MCP connection (`shared`, the tenant's hub), ships Agent Skills,
-and adds long-term memory and the workstation browser through `mc`. The same directory carries both client manifests.
+One plugin for Claude Code and oh-my-pi. It registers one MCP connection (`shared`, the tenant's hub) and adds long-term memory and the workstation browser through `mc`. The same directory carries both client manifests.
 
 | Piece | What it does |
 |---|---|
 | `shared` MCP | The one connection to the platform's connections, as `<connection>__<tool>` tools. Locally it is the public `/mcp` with one OAuth sign-in; in a sandbox `MISSION_CONTROL_CONNECTIONS_URL` points it at the tenant's hub directly. Connections are added and signed in on the web app's Connections page, not here. |
-| Skills | `services` plus the Agent Skills `skill-authoring` and `workspace`. Task skills live in the optional plugins `travel`, `fpl` and `goals`. |
+| Skills | None of its own: skills are grouped by domain in their own plugins (`services`, `workspace`, `goals`, `travel`, `fpl`, `browser`). |
 | Memory | The workspace's memory server (Hindsight) through the router, in both clients, from `mc`: oh-my-pi uses its own `hindsight` backend; Claude Code, which has no memory slot, uses this plugin's `SessionStart` hook (recall into context) and `SessionEnd` hook (retain a compact slice, never tool output). Both run only under `mc`; a plain `claude` or `omp` has no memory from this plugin. |
 | Rules | `rules/browser.md`, always applied: browser work uses oh-my-pi's built-in browser, which is attached to the person's workstation. There is no separate browser connection. |
 | Command | `mc omp` / `mc claude` (set up once by `mc/install.sh`, which also installs websocat and this plugin in whichever client is present): signs in through the browser, attaches the workstation's browser for that session (omp's built-in browser; for Claude Code, which has no browser slot, the `browser` MCP, Playwright over the same tunnel), reports the session to Mission Control, and starts the client. |

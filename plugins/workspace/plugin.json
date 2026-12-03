@@ -1,0 +1,10 @@
+{
+  "name": "workspace",
+  "version": "0.1.0",
+  "description": "Working in the agent's sandbox and its repositories: the workspace, and authoring Agent Skills.",
+  "author": {
+    "name": "Nighthawk Labs"
+  },
+  "license": "MIT",
+  "privacyPolicyUrl": "https://mission-control.nighthawklabs.org/privacy"
+}

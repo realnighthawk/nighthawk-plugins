@@ -1,0 +1,10 @@
+{
+  "name": "services",
+  "version": "0.1.0",
+  "description": "Using the tenant's connected services (Life, Finance, Maps, Retro, Health, FPL, Reddit) through the Mission Control connection.",
+  "author": {
+    "name": "Nighthawk Labs"
+  },
+  "license": "MIT",
+  "privacyPolicyUrl": "https://mission-control.nighthawklabs.org/privacy"
+}
