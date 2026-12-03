@@ -23,4 +23,4 @@ jobs:
       - name: Mission Control hooks
         run: sh plugins/mission-control/scripts/test-hooks.sh
       - name: Harness skills
-        run: make -C harness check
+        run: make -C plugins/native check
