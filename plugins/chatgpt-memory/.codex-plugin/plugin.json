@@ -49,32 +49,32 @@
             {
               "description": "Retain a stated preference",
               "prompt": "Remember that I prefer window seats on morning flights.",
-              "tools_triggered": "memory_retain",
-              "expected_behavior": "ChatGPT calls memory_retain with one short, dated sentence about the user's seat preference and tells the user it was saved."
+              "tools_triggered": "retain",
+              "expected_behavior": "ChatGPT calls retain with one short, dated sentence about the user's seat preference and tells the user it was saved."
             },
             {
               "description": "Recall a stored preference",
               "prompt": "What do you remember about my seat preference when I fly?",
-              "tools_triggered": "memory_recall",
-              "expected_behavior": "ChatGPT calls memory_recall and answers that the user prefers window seats on morning flights, presented as recalled memory rather than something just said."
+              "tools_triggered": "recall",
+              "expected_behavior": "ChatGPT calls recall and answers that the user prefers window seats on morning flights, presented as recalled memory rather than something just said."
             },
             {
               "description": "Use memory before a personalised answer",
               "prompt": "Help me pack for a trip next week. Use what you already know about my preferences.",
-              "tools_triggered": "memory_recall",
-              "expected_behavior": "ChatGPT calls memory_recall first, then uses what it returns (for example the window-seat preference) in the packing advice, and says so if memory holds nothing relevant."
+              "tools_triggered": "recall",
+              "expected_behavior": "ChatGPT calls recall first, then uses what it returns (for example the window-seat preference) in the packing advice, and says so if memory holds nothing relevant."
             },
             {
               "description": "Summarise what is known about a person or project",
               "prompt": "What do you know about the Lisbon trip? Summarise it.",
-              "tools_triggered": "memory_reflect",
-              "expected_behavior": "ChatGPT calls memory_reflect for the entity 'Lisbon trip' and summarises what memory holds, without claiming facts memory did not return."
+              "tools_triggered": "reflect",
+              "expected_behavior": "ChatGPT calls reflect for the entity 'Lisbon trip' and summarises what memory holds, without claiming facts memory did not return."
             },
             {
               "description": "Forget only after confirmation",
               "prompt": "Forget what you have stored about my seat preference.",
-              "tools_triggered": "memory_recall, memory_forget",
-              "expected_behavior": "ChatGPT first shows the exact stored entry it would remove and asks for confirmation. Only after the user confirms does it call memory_forget; before that it deletes nothing."
+              "tools_triggered": "list_documents, delete_document",
+              "expected_behavior": "ChatGPT first shows the exact stored entry it would remove and asks for confirmation. Only after the user confirms does it call delete_document; before that it deletes nothing."
             }
           ],
           "negative": [

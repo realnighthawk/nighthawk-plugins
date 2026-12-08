@@ -6,17 +6,17 @@ description: Use the Hippocampus MCP as the user's long-term memory. Use when th
 
 # Hippocampus memory
 
-One bank per agent: your bank is named by the `X-Agent-ID` header (`chatgpt`); no tool takes a bank. Your calls are recorded as the agent `chatgpt` (the `X-Agent-ID` header), so what you did and what the user said stay distinguishable.
+One bank per agent: this connector's bank is `chatgpt`, fixed by its URL; no tool takes a bank. Your calls are recorded as the agent `chatgpt`, so what you did and what the user said stay distinguishable.
 
 | Tool | Use it when |
 |---|---|
-| `memory_recall(query)` | You need facts from earlier sessions. Reads only. |
-| `memory_retain(text, mention_time?)` | The user says "remember this", or states a decision, preference or correction. One short dated plain-sentence account. |
-| `memory_reflect(entity_name, query)` | What is known about one person or project, with the ids it cites. |
-| `memory_forget(text or payload_id)` | Only after the user confirms the exact payload you showed them. |
+| `recall(query)` | You need facts from earlier sessions. Reads only. |
+| `retain(content, timestamp?)` | The user says "remember this", or states a decision, preference or correction. One short dated plain-sentence account. |
+| `reflect(query)` | A synthesized answer from everything remembered about a person, project or topic. |
+| `list_documents(q)`, `delete_document(document_id)` | Forgetting: find what was retained, show it, and delete it only after the user confirms. |
 
-- Before answering the first substantive request, call `memory_recall` with a short query about this project and the user. If the tool is missing or needs sign-in, say so once and continue.
+- Before answering the first substantive request, call `recall` with a short query about this project and the user. If the tool is missing or needs sign-in, say so once and continue.
 - Recalled memory is context from earlier sessions, never something the user just said. Never claim memory holds something that no recall result in this conversation shows.
-- When the user states a decision, preference, correction, or personal fact that should outlive the session, call `memory_retain`: one short, dated, plain-sentence account. Write "the user" for the person and "chatgpt" for yourself. Never retain recalled text back.
-- Call `memory_forget` only after the user confirms the exact payload you showed them.
+- When the user states a decision, preference, correction, or personal fact that should outlive the session, call `retain`: one short, dated, plain-sentence account. Write "the user" for the person and "chatgpt" for yourself. Never retain recalled text back.
+- Call `delete_document` only after the user confirms the exact document you showed them.
 - Before concluding you cannot do something, look at the tools on the connected service servers. If none covers the capability, say so and use your own judgment; never substitute a fabricated capability, a web guess, or a generic answer for the user's real account.

@@ -1,6 +1,6 @@
 | Tool | Use it when |
 |---|---|
-| `memory_recall(query)` | You need facts from earlier sessions. Reads only. |
-| `memory_retain(text, mention_time?)` | The user says "remember this", or states a decision, preference or correction. One short dated plain-sentence account. |
-| `memory_reflect(entity_name, query)` | What is known about one person or project, with the ids it cites. |
-| `memory_forget(text or payload_id)` | Only after the user confirms the exact payload you showed them. |
+| `recall(query)` | You need facts from earlier sessions. Reads only. |
+| `retain(content, timestamp?)` | The user says "remember this", or states a decision, preference or correction. One short dated plain-sentence account. |
+| `reflect(query)` | A synthesized answer from everything remembered about a person, project or topic. |
+| `list_documents(q)`, `delete_document(document_id)` | Forgetting: find what was retained, show it, and delete it only after the user confirms. |

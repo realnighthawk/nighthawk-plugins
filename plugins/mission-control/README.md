@@ -53,7 +53,6 @@ Claude Code's `hooks/hooks.json` runs `scripts/session-start.sh` (recall) and `s
 `MC_MEMORY_URL`, `MC_MEMORY_TOKEN` and `MC_MEMORY_BANK` (default `claude-code`), which `mc claude` sets; without a token they do nothing.
 `MISSION_CONTROL_DISABLE_HOOKS` turns them off. oh-my-pi has no hook: `mc omp` selects its `hindsight` backend instead.
 
-If the `agent-brain` plugin is also enabled, turn its hooks off (`AGENT_BRAIN_DISABLE_HOOKS=1`) or uninstall it.
 
 ## Server prerequisites
 

@@ -23,9 +23,8 @@ def protocol(agent: str | None) -> str:
 def skill(agent):
     if agent:
         bank = (
-            f"One bank per agent: your bank is named by the `X-Agent-ID` header (`{agent}`); no tool takes a bank. "
-            f"Your calls are recorded as the agent `{agent}` (the `X-Agent-ID` header), so what you did and what the user "
-            "said stay distinguishable."
+            f"One bank per agent: this connector's bank is `{agent}`, fixed by its URL; no tool takes a bank. "
+            f"Your calls are recorded as the agent `{agent}`, so what you did and what the user said stay distinguishable."
         )
     else:
         bank = (

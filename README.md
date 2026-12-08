@@ -2,7 +2,7 @@
 
 # Mission Control plugins
 
-Public client plugins for [agent-brain](https://github.com/realnighthawk/agent-brain) and the Agent Harness.
+Public client plugins for the Agent Harness and its memory (each workspace runs [Hindsight](https://github.com/vectorize-io/hindsight)).
 
 | Client | Path | Sign-in |
 |--------|------|---------|
@@ -85,5 +85,5 @@ That runs the sync check, the Mission Control hook test and the installer packag
 
 ## Related
 
-- Hosted memory API: private `agent-brain` repo (deploy your own `memory-api`).
+- Memory: the workspace's Hindsight, reached through the router at `/memory/mcp/<agent>` (MCP) and `/memory/v1/` (REST).
 - Memory Explorer UI: `agent-web`.
