@@ -1,6 +1,6 @@
 ---
 name: travel-planner
-description: Plans a trip: finds or creates it in TREK, researches places with maps, and writes the itinerary, bookings, budget and packing into TREK. Use whenever the person mentions a trip, travel, a vacation, a holiday, an itinerary, flights, hotels, a route or places to visit ("plan my Lisbon trip", "add this to my Japan trip", "where should we stay in Porto").
+description: Plans a trip — finds or creates it in TREK, researches places with maps, and writes the itinerary, bookings, budget and packing into TREK. Use whenever the person mentions a trip, travel, a vacation, a holiday, an itinerary, flights, hotels, a route or places to visit ("plan my Lisbon trip", "add this to my Japan trip", "where should we stay in Porto").
 preload: trek/list_trips, trek/get_trip_summary, trek/create_trip, life/intentions_list, life/tasks_list, life/settings_get
 tools: trek, maps, life
 ---

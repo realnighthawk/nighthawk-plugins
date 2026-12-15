@@ -37,10 +37,24 @@ is the source.
 | `view-builder` | Builds, revises, opens or removes Life Engine artifacts: documents, decks, live app-backed screens, and trackers or lists backed by an app |
 | `workspace` | Where projects live (`/workspace`), what persists, what the sandbox can reach, and how to report back |
 | `skill-authoring` | Authors, reviews and releases Agent Skills in a repository |
+| `notebook-authoring` | Authors pages, tables, decks, canvases and links in an Archive workspace |
 
-The `travel` plugin registers [TREK MCP](https://trek.nighthawklabs.org/mcp) directly. After installing or updating
-`travel@mission-control-plugins`, authorize TREK from `/mcp` in Claude Code or oh-my-pi. Maps and Life still come
-from Mission Control. Managed sandboxes must allow HTTPS egress to `trek.nighthawklabs.org` for MCP and OAuth.
+### Any agent — skills only
+
+```bash
+npx skills add realnighthawk/nighthawk-plugins        # pick skills and harnesses interactively; -g for user scope
+npx skills update
+```
+
+[`vercel-labs/skills`](https://github.com/vercel-labs/skills) installs into Cursor, Codex, opencode, Gemini and the
+rest. It does not configure MCP servers. The Claude Code and oh-my-pi plugins register the connection from
+`plugins/mission-control/.mcp.json`; for any other agent add it to its MCP config, and it signs in by OAuth on first use:
+
+```json
+{ "mcpServers": { "shared": { "type": "http", "url": "https://api.nighthawklabs.org/mcp" } } }
+```
+
+Strict YAML parsers skip a skill whose `description:` contains `: ` or ` #`; `make -C plugins/native check` fails on it.
 
 ### Native harness skills
 
@@ -57,7 +71,7 @@ The harness-only skills live beside the others: `plugins/goals/skills/life-engin
 
 ```
 plugins/mission-control/  Mission Control manifests, shared and direct MCP configs, skills, hooks, commands, agents
-plugins/{services,workspace,goals,travel,fpl,browser}/  domain skill plugins (services and workspace are on every agent)
+plugins/{services,workspace,goals,travel,fpl,browser,archive}/  domain skill plugins (services and workspace are on every agent)
 plugins/<client>/         the memory-only client plugins
 plugins/native/           the native image build and its skill contract (the ghcr.io/realnighthawk/harness-skills image)
 packages/mission-control/ npm installer: `npx @nighthawklabs/mission-control` sets up mc and the plugin in Claude Code and oh-my-pi

@@ -1,6 +1,6 @@
 ---
 name: manage-goals
-description: Sets up and manages the person's goals, habits and tasks: starting a goal such as "run a 10K by March", "lose 5 kg", "learn Spanish", "save for a deposit" or "organise the move" together with the tasks that serve it, or adding a single task; editing, completing, archiving, restoring or undoing what exists; recording a measurement or progress. Use when the person says something they want to achieve, a project or habit to start, or asks to change, complete or measure something already set up.
+description: Sets up and manages the person's goals, habits and tasks — starting a goal such as "run a 10K by March", "lose 5 kg", "learn Spanish", "save for a deposit" or "organise the move" together with the tasks that serve it, or adding a single task; editing, completing, archiving, restoring or undoing what exists; recording a measurement or progress. Use when the person says something they want to achieve, a project or habit to start, or asks to change, complete or measure something already set up.
 preload: life/intentions_list, life/tasks_list
 tools: life, finance/series_catalog, finance/series_get
 ---

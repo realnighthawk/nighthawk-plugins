@@ -62,6 +62,14 @@
       "description": "The agent's sandbox workspace and authoring Agent Skills.",
       "homepage": "https://github.com/realnighthawk/nighthawk-plugins",
       "repository": "https://github.com/realnighthawk/nighthawk-plugins.git"
+    },
+    {
+      "name": "archive",
+      "version": "0.1.0",
+      "source": "./plugins/archive",
+      "description": "Authoring in an Archive workspace: Docs, Notebooks, Tables, Decks, Canvases, files, diagrams and public links, through Archive's workspace tools.",
+      "homepage": "https://github.com/realnighthawk/nighthawk-plugins",
+      "repository": "https://github.com/realnighthawk/nighthawk-plugins.git"
     }
   ]
 }

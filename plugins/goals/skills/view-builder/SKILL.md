@@ -1,6 +1,6 @@
 ---
 name: view-builder
-description: Builds, revises, opens or removes Life Engine artifacts, the screens the person looks at: documents, decks, live app screens, reports, plans, and live trackers or lists backed by an app. Use for reusable documents, decks, app screens, a tracker or a checklist, and for requests to open, link, delete or discuss a saved artifact. Not for one-off answers, quick lookups or brainstorming (reply in chat), and not for rendering arbitrary files, images or code.
+description: Builds, revises, opens or removes Life Engine artifacts, the screens the person looks at — documents, decks, live app screens, reports, plans, and live trackers or lists backed by an app. Use for reusable documents, decks, app screens, a tracker or a checklist, and for requests to open, link, delete or discuss a saved artifact. Not for one-off answers, quick lookups or brainstorming (reply in chat), and not for rendering arbitrary files, images or code.
 preload: life/artifacts_list, life/templates_get
 tools: life
 ---

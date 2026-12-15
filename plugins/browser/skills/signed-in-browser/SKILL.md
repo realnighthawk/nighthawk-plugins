@@ -1,6 +1,6 @@
 ---
 name: signed-in-browser
-description: Works in the person's signed-in browser on their workstation: reads or acts on a website they are logged in to (a LinkedIn profile, a Google account, TikTok), and hands a sign-in, a verification code or a CAPTCHA to the person on the live desktop. Use when a request needs a logged-in site, the person says "sign in", "log in", "open my LinkedIn profile", "take over the browser", asks why a site logged them out, or a page shows a login wall, a verification code or a CAPTCHA. Not for LinkedIn messages or replies (use linkedin-messaging). Not for sending, posting, connecting or applying on the person's behalf unless they ask for that in this request.
+description: Works in the person's signed-in browser on their workstation — reads or acts on a website they are logged in to (a LinkedIn profile, a Google account, TikTok), and hands a sign-in, a verification code or a CAPTCHA to the person on the live desktop. Use when a request needs a logged-in site, the person says "sign in", "log in", "open my LinkedIn profile", "take over the browser", asks why a site logged them out, or a page shows a login wall, a verification code or a CAPTCHA. Not for LinkedIn messages or replies (use linkedin-messaging). Not for sending, posting, connecting or applying on the person's behalf unless they ask for that in this request.
 preload: browser/list_pages, browser/new_page, browser/navigate_page, browser/take_snapshot, browser/click, browser/fill, browser/type_text, browser/wait_for
 tools: browser
 ---

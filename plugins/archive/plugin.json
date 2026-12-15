@@ -1,0 +1,9 @@
+{
+  "name": "archive",
+  "version": "0.1.0",
+  "description": "Authoring in an Archive workspace: Docs, Notebooks, Tables, Decks, Canvases, files, diagrams and public links, through Archive's workspace tools.",
+  "author": {
+    "name": "Nighthawk Labs"
+  },
+  "license": "MIT"
+}

@@ -12,6 +12,7 @@
 | `browser__` | the person's own browser, on their workstation |
 | `exa__`, `reddit__` | web search and Reddit |
 | `grafana__` | dashboards, logs and metrics |
+| `archive__` | the person's Archive workspace: docs, notebooks, tables, decks and canvases |
 
 - Every service is reached through the one `shared` connection (the tenant's mcp-hub); a tool is named `<service>__<tool>`, and your harness may put its own prefix in front, so match by that ending and never invent a prefix. There is no other MCP server to call.
 - Never invent a tool or argument: use the tools the connection advertises and their own schemas.

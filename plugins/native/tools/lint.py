@@ -221,6 +221,11 @@ def main() -> int:
         for skill in sorted(p for p in skills_dir.iterdir() if p.is_dir() and (p / "SKILL.md").is_file()):
             if _is_harness(skill):
                 problems += lint(skill)
+            # Every skill, harness or not: strict YAML (npx skills) skips a plain scalar with these, and this parser
+            # and the harness do not strip quotes, so reword instead of quoting.
+            description = (_frontmatter(skill / "SKILL.md") or ({}, ""))[0].get("description", "")
+            if ": " in description or " #" in description:
+                problems.append(f"{skill.name}: description may not contain ': ' or ' #' (strict YAML parsers skip the skill)")
     print("\n".join(problems) or "skills ok")
     return 1 if problems else 0
 

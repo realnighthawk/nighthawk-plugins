@@ -1,6 +1,6 @@
 ---
 name: workspace
-description: How to work in the agent's sandbox: where projects live (/workspace), what persists, what the network allows, how to use git, the shell and the browser, and how to report work back. Use when a task creates, reads or changes files, runs commands, clones a repository, installs a tool, or needs to know what the sandbox can reach. Not for how to write code or structure a project.
+description: How to work in the agent's sandbox — where projects live (/workspace), what persists, what the network allows, how to use git, the shell and the browser, and how to report work back. Use when a task creates, reads or changes files, runs commands, clones a repository, installs a tool, or needs to know what the sandbox can reach. Not for how to write code or structure a project.
 ---
 
 # Working in the workspace

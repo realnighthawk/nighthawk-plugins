@@ -1,6 +1,6 @@
 ---
 name: manage-calendar
-description: Puts the person's events, reminders and routines in their calendar, and changes or removes them there: "remind me to call Sam at 5", "dentist Thursday at 3", "every Monday at 9 send the report", "move the flight to Friday", "cancel the standup", "what is on tomorrow". Use for anything that happens at a time, repeats on a schedule, or should tell the person ahead of time. Not for a goal's tasks (manage-goals), and not for something you must do yourself later (the schedule and watch tools).
+description: Puts the person's events, reminders and routines in their calendar, and changes or removes them there — "remind me to call Sam at 5", "dentist Thursday at 3", "every Monday at 9 send the report", "move the flight to Friday", "cancel the standup", "what is on tomorrow". Use for anything that happens at a time, repeats on a schedule, or should tell the person ahead of time. Not for a goal's tasks (manage-goals), and not for something you must do yourself later (the schedule and watch tools).
 preload: life/settings_get
 tools: life/settings_get, google-calendar, notion
 ---
