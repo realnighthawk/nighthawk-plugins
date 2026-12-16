@@ -21,8 +21,8 @@ Every block carries `id` and `kind`. The rest apply per kind.
 | `attachmentId` | `file` | An uploaded attachment. |
 | `fileId` | `file` | A File page's file. |
 | `pageId` | `pagelink` | Target page. Survives moves and renames, and appears in the target's backlinks. |
-| `definitionId`, `viewId` | `view` | The ViewDefinition and the named view to render. |
-| `tableId` | `view`, `table` | The table being rendered. |
+| `tableId`, `viewId` | `view` | Required table page ID and optional saved view ID. Never send `definitionId`. |
+| `panel` | `view` | Instead of top-level table/view IDs, embed a read-only [panel](dashboards.md), e.g. `{"kind":"view","id":"stage","panel":{"tableId":"<id>","group":"stage"}}`. |
 | `table` | `table` | Inline table cell data. |
 | `columnWidth` | `column` | Relative width; siblings adjust proportionally. |
 | `width` | media kinds | Display width. |
@@ -42,7 +42,7 @@ on narrow screens.
 **References** — `pagelink` (internal, preferred over pasting a URL),
 `bookmark` (external URL)
 
-**Data** — `table` (inline cells), `view` (live ViewDefinition data; renders as
+**Data** — `table` (inline cells), `view` (linked records from a table; renders as
 a placeholder on published pages, because live data needs workspace access)
 
 **Media and embeds** — `file`, `video-embed` (YouTube, Vimeo), `audio-embed`

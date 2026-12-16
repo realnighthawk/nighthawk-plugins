@@ -1,7 +1,7 @@
 # Tool reference
 
-All 40 `workspace_*` tools, generated from the live MCP `tools/list`
-response. Every call takes `spaceId` unless noted.
+Full catalog of `workspace_*` tools. The `author` profile exposes only the
+authoring subset. Use the connected tool list to check availability.
 
 ## Orientation
 
@@ -11,7 +11,7 @@ List workspaces this account can access.
 
 ### `workspace_list_pages`
 
-List the notebook tree of Docs, Notebooks, Tables, Decks, Canvases, and File
+List the notebook tree of Docs, Notebooks, Tables, Dashboards, Decks, Canvases, and File
 pages. Templates are hidden unless requested.
 
 ### `workspace_search`
@@ -31,8 +31,8 @@ Required: `since`
 
 ### `workspace_read_page`
 
-Read a page with its blocks, definition, properties, tags, children,
-backlinks, references, file metadata, and publication.
+Prefer `select:"meta"`, `select:"outline"`, `ids` or `section` to a full read.
+Use `fields` to project item properties. See [operations](operations.md).
 
 Required: `pageId`
 
@@ -44,26 +44,29 @@ Required: `pageId`
 
 ### `workspace_read_table`
 
-Read a table's schema and active record pages.
+Use `select:"schema"`, a sample (`fields`, `limit`), or an `aggregate` over
+`where` and/or `viewId`. Omit options only for the full table.
 
 Required: `pageId`
+
+### `workspace_read_provider_sources`
+
+List available provider IDs and names. Pass `sourceId` to read a normalized
+DataSet. Prefer `select:"schema"` without fetching upstream rows, or request
+`fields`, `limit` or `aggregate`. External rows are read-only.
 
 ## Writing pages
 
 ### `workspace_create_page`
 
-Create a Doc, Notebook, Table, Deck, Canvas, File, or record page. Parent a
-record under a table.
+Create a page. For multiple records in one table use [batch creation](tables-and-views.md#batch-record-creation).
 
 Required: `preset`
 
 ### `workspace_patch_page`
 
-Edit a page using its current version: insert, update, delete or move
-individual blocks, and set title, emoji, description, definition or record
-properties. Anything you do not name keeps its value, so there is no way to
-drop the rest of the page, and you send only what changes. This is the only
-way to write a page after creating it.
+Edit only the relevant blocks, layout items, metadata or record fields.
+See [operations](operations.md) for item operations and whole-value replacements.
 
 Required: `pageId`, `version`, `ops`
 
@@ -122,7 +125,7 @@ Required: `templateId`, `parentId`
 
 ### `workspace_set_page_template`
 
-Mark a doc, table, deck, or canvas as a reusable template, or remove the flag.
+Mark a doc, table, dashboard, deck, or canvas as a reusable template, or remove the flag.
 
 Required: `pageId`, `version`, `template`
 
